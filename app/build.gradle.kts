@@ -10,8 +10,8 @@ android {
         applicationId = "com.cashmere.svt"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26121107
-        versionName = "1.0.0"
+        versionCode = 26121201
+        versionName = "1.0.1"
     }
     buildTypes {
         release {
