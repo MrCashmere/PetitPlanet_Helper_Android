@@ -2,6 +2,8 @@
 
 星谷小帮手是一款 Android 离线游戏资料工具，使用 Kotlin 和 Jetpack Compose 开发，支持 Android 8.0（API 26）及以上版本。
 
+[下载最新版正式签名 APK](https://github.com/MrCashmere/PetitPlanet_Helper_Android/releases/latest)。在发布页的 Assets 中选择 `.apk` 文件即可下载安装。
+
 ## 功能
 
 - 按名称或分类检索图鉴，查看物品详情及同套装物品。
