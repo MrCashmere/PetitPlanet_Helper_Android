@@ -8,14 +8,19 @@ import java.io.Reader
 const val ALL = "全部"
 val appliances = listOf(ALL, "煮锅", "榨汁机", "烤箱")
 val catalogGroups = listOf(ALL, "昆虫", "鱼类", "家具", "服饰", "杂物")
-val categories = listOf("炒菜", "炖菜", "烧烤", "汤羹", "甜点", "饮品", "炸物", "主食", "生日限定", "奇迹盛宴")
+val categories = listOf("炒菜", "炖菜", "烧烤", "汤羹", "甜点", "饮品", "炸物", "主食", "生日限定", "奇迹盛宴", "神秘菜肴")
 val tiers = listOf("简单", "招牌", "宴客", "秘制", "生日限定", "奇迹盛宴")
-private val ingredientClass = Regex("(水果|海鲜|鲜花|谷物|蔬菜)类")
+private val ingredientClass = Regex("(水果|海鲜|鲜花|谷物|蔬菜|鱼|虾|蟹)类")
 private fun ingredientKey(s: String) = s.trim().lowercase().replace(ingredientClass, "$1").replace("牛奶", "奶")
+private fun String.recipeQuery() = replace("大力播撒", "大力播洒").replace("秘方", "秘制")
 
+// 每个元素占一个投料槽，重复槽保留。斜杠分隔同一槽内任选一种的食材，共用该槽的品质要求。
 data class Ingredient(val name: String, val rarity: String) {
-    val key by lazy(LazyThreadSafetyMode.NONE) { ingredientKey(name) }
-    val formula get() = if (rarity == "普通") name else "$name($rarity)"
+    val choices by lazy(LazyThreadSafetyMode.NONE) { name.split('/') }
+    val keys by lazy(LazyThreadSafetyMode.NONE) { choices.map(::ingredientKey) }
+    fun label(choice: String) = if (rarity == "普通") choice else "$choice($rarity)"
+    val formula get() = if (choices.size == 1) label(name)
+        else choices.joinToString("或", "（", "）", transform = ::label)
 }
 
 sealed interface GuideEntry {
@@ -32,22 +37,42 @@ data class Recipe(
     override val id: String, override val name: String, override val category: String,
     override val quality: String, override val tags: List<String>, val aliases: List<String>,
     val appliance: String, val tier: String, val stamina: Int, val unlockLevel: Int,
-    val effect: String, val obtainSource: String, val ingredients: List<Ingredient>
+    val effect: String, val obtainSource: String, val ingredients: List<Ingredient>,
+    val effectLimit: String = "", val cookingSeconds: Int = 0, val seasoning: String = "",
+    val flavor: String = "", val sellPrice: Int = 0, val neighbor: String = ""
 ) : GuideEntry {
     private val fields by lazy(LazyThreadSafetyMode.NONE) {
-        listOf(name, effect, category, tier, appliance, obtainSource) + aliases + tags + ingredients.map { it.name }
+        buildList {
+            addAll(listOf(name, effect, category, tier, appliance, obtainSource, neighbor, flavor, seasoning, quality + "品"))
+            addAll(aliases)
+            addAll(tags)
+            if (cookingSeconds > 0) add("烹饪${cookingSeconds}秒")
+            if (seasoning.isNotBlank()) seasoning.split('、').forEach { add(it + "味") }
+            for (slot in ingredients) {
+                add(slot.name)
+                if (slot.rarity != "普通") slot.choices.forEach { add(slot.rarity + "色" + it) }
+            }
+        }
     }
-    fun uses(name: String) = ingredients.any { it.key == ingredientKey(name) }
-    fun matches(words: List<String>) = words.all { w -> fields.any { it.contains(w, true) } || uses(w) }
-    private val secret get() = tier == "秘制" && obtainSource.isNotEmpty() && obtainSource !in listOf("自由烹饪", "友邻秘制")
-    val tierLabel get() = if (secret) "秘制·$obtainSource" else tier
-    val sourceLabel get() = if (secret) "友邻秘制 · $obtainSource" else obtainSource
+    private val ingredientKeys by lazy(LazyThreadSafetyMode.NONE) { ingredients.flatMap { it.keys }.toSet() }
+    fun uses(name: String) = ingredientKey(name) in ingredientKeys
+    fun sharesSlot(slot: Ingredient) = slot.keys.any { it in ingredientKeys }
+    fun matches(words: List<String>) = words.all { word ->
+        val query = word.recipeQuery()
+        fields.any { it.contains(query, true) } || uses(query)
+    }
+    val birthday get() = "生日限定" in tags
+    val tierLabel get() = if (tier == "秘制" && neighbor.isNotEmpty()) "秘制·$neighbor" else tier
+    val sourceLabel get() = if (neighbor.isEmpty()) obtainSource else "$neighbor · $obtainSource"
+    val effectLabel get() = if (effect.isNotEmpty() && effectLimit.isNotEmpty()) "$effect · $effectLimit" else effect
     override val meta get() = listOfNotNull(appliance.takeUnless { it == "无" }, category.takeIf { it.isNotEmpty() },
-        "Lv.$unlockLevel".takeIf { unlockLevel > 0 }).joinToString(" · ")
+        "Lv.$unlockLevel".takeIf { unlockLevel > 0 }, "${cookingSeconds}秒".takeIf { cookingSeconds > 0 }).joinToString(" · ")
     override val copyText: String get() {
         val title = if (appliance == "无") name else "$name（$appliance）"
         val formula = if (ingredients.isEmpty()) obtainSource else ingredients.joinToString(" + ") { it.formula }
-        val details = listOf(formula, "${stamina}力气".takeIf { stamina > 0 }.orEmpty(), effect).filter(String::isNotBlank)
+        val details = listOfNotNull(formula, "烹饪${cookingSeconds}秒".takeIf { cookingSeconds > 0 },
+            "${stamina}力气".takeIf { stamina > 0 }, effectLabel,
+            sourceLabel.takeIf { tier == "秘制" && ingredients.isNotEmpty() }).filter(String::isNotBlank)
         return if (details.isEmpty()) title else title + "：" + details.joinToString("｜")
     }
 }
@@ -82,11 +107,17 @@ data class GuideFilter(
         private const val serialVersionUID: Long = -855663595478234048L
     }
 
+    // 兼容旧版 rememberSaveable 保存的品质筛选。
+    val recipeQuality get() = if (quality == "基础") "蓝品" else quality
+
     fun recipes(rows: List<Recipe>): List<Recipe> {
         val words = keyword.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+        val grade = recipeQuality.removeSuffix("品")
         return rows.filter {
-            (group == ALL || it.appliance == group) && (category == ALL || it.category == category) &&
-                (quality == "全部品质" || quality.removeSuffix("品") == it.quality) && (tier == "全部档位" || tier == it.tier) &&
+            (group == ALL || it.appliance == group) &&
+                (category == ALL || it.category == category || (category == "生日限定" && it.birthday)) &&
+                (quality == "全部品质" || grade == it.quality) &&
+                (tier == "全部档位" || tier == it.tier || (tier == "生日限定" && it.birthday)) &&
                 (!special || it.effect.isNotEmpty()) && (ingredient.isEmpty() || it.uses(ingredient)) && it.matches(words)
         }
     }
@@ -103,7 +134,7 @@ data class GuideFilter(
 data class Guidebook(val recipes: List<Recipe>, val catalog: List<CatalogItem>) {
     val publicCount = catalog.count { it.scope == "公测" }
     fun related(recipe: Recipe) = recipe.ingredients.asSequence().flatMap { ingredient ->
-        recipes.asSequence().filter { it.id != recipe.id && it.uses(ingredient.name) }.take(4)
+        recipes.asSequence().filter { it.id != recipe.id && it.sharesSlot(ingredient) }.take(4)
     }.distinctBy { it.id }.take(4).toList()
 
     fun related(item: CatalogItem, bySet: Boolean, expanded: Boolean): List<CatalogItem> {
@@ -153,7 +184,7 @@ private fun JsonReader.ingredient(): Ingredient? {
 }
 
 private val ingredientRarities = setOf("蓝", "紫", "金")
-private val recipeQualities = setOf("基础", "紫", "金")
+private val recipeQualities = ingredientRarities + "普通"
 
 private fun JsonReader.recipe(): Recipe? {
     if (peek() != JsonToken.BEGIN_OBJECT) { skipValue(); return null }
@@ -166,6 +197,12 @@ private fun JsonReader.recipe(): Recipe? {
     var stamina = -1
     var level = 0
     var effect = ""
+    var effectLimit = ""
+    var cookingSeconds = 0
+    var seasoning = ""
+    var flavor = ""
+    var sellPrice = 0
+    var neighbor = ""
     var source = ""
     var tags = emptyList<String>()
     var aliases = emptyList<String>()
@@ -174,12 +211,18 @@ private fun JsonReader.recipe(): Recipe? {
         "id" -> id = text()
         "name" -> name = text()
         "category" -> category = text().takeIf(categories::contains).orEmpty()
-        "quality" -> quality = text().takeIf(recipeQualities::contains) ?: "未知"
+        "quality" -> quality = text().let { q -> if (q == "基础") "蓝" else q.takeIf(recipeQualities::contains) ?: "未知" }
         "appliance" -> appliance = text().takeIf { a -> a != ALL && a in appliances } ?: "无"
         "tier" -> tier = text().takeIf(tiers::contains).orEmpty()
         "stamina" -> stamina = text().toIntOrNull()?.takeIf { n -> n > 0 } ?: -1
         "unlockLevel" -> level = text().toIntOrNull()?.coerceAtLeast(0) ?: 0
         "effect" -> effect = text()
+        "effectLimit" -> effectLimit = text()
+        "cookingSeconds" -> cookingSeconds = text().toIntOrNull()?.coerceAtLeast(0) ?: 0
+        "seasoning" -> seasoning = text()
+        "flavor" -> flavor = text()
+        "sellPrice" -> sellPrice = text().toIntOrNull()?.coerceAtLeast(0) ?: 0
+        "neighbor" -> neighbor = text()
         "obtainSource" -> source = text()
         "tags" -> tags = strings()
         "aliases" -> aliases = strings()
@@ -187,7 +230,8 @@ private fun JsonReader.recipe(): Recipe? {
         else -> skipValue()
     } }
     if (id.isEmpty() || name.isEmpty()) return null
-    return Recipe(id, name, category, quality, tags, aliases, appliance, tier, stamina, level, effect, source, ingredients)
+    return Recipe(id, name, category, quality, tags, aliases, appliance, tier, stamina, level, effect, source, ingredients,
+        effectLimit, cookingSeconds, seasoning, flavor, sellPrice, neighbor)
 }
 
 fun readRecipes(reader: Reader): List<Recipe> {

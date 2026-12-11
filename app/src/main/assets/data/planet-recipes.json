@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-10",
+  "version": "2026-12-12",
   "recipes": [
     {
       "id": "r001",
@@ -7,11 +7,15 @@
       "aliases": [],
       "category": "炒菜",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 3,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "炒菜"
@@ -19,11 +23,11 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -34,11 +38,14 @@
       "aliases": [],
       "category": "炒菜",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 45,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤菜",
         "炒菜"
@@ -61,11 +68,14 @@
       "aliases": [],
       "category": "炒菜",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 45,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "炒菜"
@@ -74,7 +84,7 @@
       "ingredients": [
         {
           "name": "番茄",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
           "name": "淡水鱼",
@@ -88,11 +98,14 @@
       "aliases": [],
       "category": "炒菜",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 45,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "炒菜"
@@ -100,7 +113,7 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
@@ -120,6 +133,10 @@
       "stamina": 70,
       "unlockLevel": 7,
       "effect": "轻盈潜行 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤菜",
         "炒菜"
@@ -136,7 +153,7 @@
         },
         {
           "name": "蛋",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -151,6 +168,10 @@
       "stamina": 70,
       "unlockLevel": 6,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "炒菜"
@@ -158,15 +179,15 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "玉米",
-          "rarity": "紫"
-        },
-        {
           "name": "蘑菇",
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "玉米",
+          "rarity": "紫"
+        },
+        {
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -181,12 +202,19 @@
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "素菜",
-        "炒菜"
+        "炒菜",
+        "友邻秘制"
       ],
-      "obtainSource": "鹤玉",
+      "obtainSource": "友邻事件",
+      "neighbor": "鹤玉",
       "ingredients": [
         {
           "name": "土豆",
@@ -213,6 +241,10 @@
       "stamina": 170,
       "unlockLevel": 8,
       "effect": "轻盈潜行 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "炒菜"
@@ -228,7 +260,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -248,6 +280,10 @@
       "stamina": 140,
       "unlockLevel": 7,
       "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 50,
       "tags": [
         "素菜",
         "炒菜"
@@ -255,15 +291,15 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "蔬菜类",
-          "rarity": "金"
-        },
-        {
           "name": "竹笋",
           "rarity": "普通"
         },
         {
-          "name": "鲜花类",
+          "name": "蔬菜",
+          "rarity": "金"
+        },
+        {
+          "name": "鲜花",
           "rarity": "普通"
         }
       ]
@@ -274,11 +310,14 @@
       "aliases": [],
       "category": "炖菜",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 45,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤菜",
         "炖菜"
@@ -301,22 +340,26 @@
       "aliases": [],
       "category": "炖菜",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 30,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
-        "炖菜"
+        "炖菜",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -334,6 +377,10 @@
       "stamina": 120,
       "unlockLevel": 8,
       "effect": "钓鱼之力 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -369,6 +416,10 @@
       "stamina": 70,
       "unlockLevel": 3,
       "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -376,7 +427,7 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
@@ -395,12 +446,19 @@
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "素菜",
-        "炖菜"
+        "炖菜",
+        "友邻秘制"
       ],
-      "obtainSource": "多杰朗",
+      "obtainSource": "友邻事件",
+      "neighbor": "多杰朗",
       "ingredients": [
         {
           "name": "蘑菇",
@@ -411,7 +469,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "紫"
         }
       ]
@@ -427,6 +485,11 @@
       "stamina": 70,
       "unlockLevel": 7,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "炖菜"
@@ -438,11 +501,11 @@
           "rarity": "紫"
         },
         {
-          "name": "土豆",
+          "name": "竹笋",
           "rarity": "普通"
         },
         {
-          "name": "竹笋",
+          "name": "土豆",
           "rarity": "普通"
         }
       ]
@@ -457,18 +520,23 @@
       "appliance": "煮锅",
       "stamina": 50,
       "unlockLevel": 3,
-      "effect": "",
+      "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 20,
       "tags": [
-        "炖菜"
+        "炖菜",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "紫"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -483,12 +551,19 @@
       "appliance": "煮锅",
       "stamina": 90,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 20,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
-        "炖菜"
+        "炖菜",
+        "友邻秘制"
       ],
-      "obtainSource": "哈佩诺",
+      "obtainSource": "友邻事件",
+      "neighbor": "哈佩诺",
       "ingredients": [
         {
           "name": "荤菜",
@@ -511,6 +586,10 @@
       "stamina": 50,
       "unlockLevel": 4,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 20,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -523,7 +602,7 @@
         },
         {
           "name": "肉",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -538,6 +617,11 @@
       "stamina": 90,
       "unlockLevel": 6,
       "effect": "轻盈潜行 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -545,16 +629,16 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "龙虾",
-          "rarity": "紫"
-        },
-        {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
           "name": "辣椒",
           "rarity": "普通"
+        },
+        {
+          "name": "龙虾",
+          "rarity": "紫"
         }
       ]
     },
@@ -569,6 +653,10 @@
       "stamina": 140,
       "unlockLevel": 7,
       "effect": "钓鱼之力 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -596,10 +684,14 @@
       "category": "炖菜",
       "tier": "宴客",
       "quality": "金",
-      "appliance": "煮锅",
+      "appliance": "烤箱",
       "stamina": 170,
       "unlockLevel": 8,
       "effect": "轻盈潜行 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -634,18 +726,23 @@
       "appliance": "煮锅",
       "stamina": 110,
       "unlockLevel": 3,
-      "effect": "",
+      "effect": "轻盈潜行 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 50,
       "tags": [
-        "炖菜"
+        "炖菜",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "金"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -660,7 +757,11 @@
       "appliance": "煮锅",
       "stamina": 190,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "轻盈潜行 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "炖菜"
@@ -687,17 +788,21 @@
     },
     {
       "id": "r024",
-      "name": "菠香烤鱼串",
+      "name": "菠香煨鱼串",
       "aliases": [
-        "菠香煨鱼串"
+        "菠香烤鱼串"
       ],
       "category": "烧烤",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 45,
       "unlockLevel": 4,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -720,11 +825,15 @@
       "aliases": [],
       "category": "烧烤",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 45,
       "unlockLevel": 4,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -736,7 +845,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -747,11 +856,15 @@
       "aliases": [],
       "category": "烧烤",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 30,
       "unlockLevel": 4,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "塔法风味",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "烧烤"
@@ -759,11 +872,11 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -774,11 +887,15 @@
       "aliases": [],
       "category": "烧烤",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 40,
       "unlockLevel": 4,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "塔法风味",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "烧烤"
@@ -790,11 +907,11 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -805,22 +922,26 @@
       "aliases": [],
       "category": "烧烤",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 30,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
-        "烧烤"
+        "烧烤",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -836,6 +957,11 @@
       "stamina": 70,
       "unlockLevel": 4,
       "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -843,7 +969,7 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
@@ -863,6 +989,11 @@
       "stamina": 80,
       "unlockLevel": 5,
       "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "荤菜",
         "烧烤"
@@ -894,6 +1025,11 @@
       "stamina": 70,
       "unlockLevel": 5,
       "effect": "轻盈潜行 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -905,12 +1041,12 @@
           "rarity": "紫"
         },
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
           "name": "肉",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -925,6 +1061,11 @@
       "stamina": 100,
       "unlockLevel": 8,
       "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "烧烤"
@@ -960,11 +1101,18 @@
       "stamina": 90,
       "unlockLevel": 0,
       "effect": "钓鱼之力 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 20,
       "tags": [
         "荤菜",
-        "烧烤"
+        "烧烤",
+        "友邻秘制"
       ],
-      "obtainSource": "萨飞里",
+      "obtainSource": "友邻事件",
+      "neighbor": "萨飞里",
       "ingredients": [
         {
           "name": "鱼类",
@@ -986,18 +1134,23 @@
       "appliance": "烤箱",
       "stamina": 50,
       "unlockLevel": 3,
-      "effect": "",
+      "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 20,
       "tags": [
-        "烧烤"
+        "烧烤",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "紫"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -1012,7 +1165,12 @@
       "appliance": "烤箱",
       "stamina": 140,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "轻盈潜行 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -1020,15 +1178,15 @@
       "obtainSource": "",
       "ingredients": [
         {
+          "name": "水果",
+          "rarity": "金"
+        },
+        {
           "name": "虾类",
           "rarity": "普通"
         },
         {
           "name": "虾类",
-          "rarity": "紫"
-        },
-        {
-          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -1044,6 +1202,11 @@
       "stamina": 140,
       "unlockLevel": 7,
       "effect": "轻盈潜行 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -1055,15 +1218,11 @@
           "rarity": "金"
         },
         {
-          "name": "大蒜",
-          "rarity": "紫"
-        },
-        {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
-          "name": "贝类",
+          "name": "大蒜",
           "rarity": "普通"
         }
       ]
@@ -1078,7 +1237,11 @@
       "appliance": "烤箱",
       "stamina": 170,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "轻盈潜行 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "烧烤"
@@ -1113,18 +1276,23 @@
       "appliance": "烤箱",
       "stamina": 110,
       "unlockLevel": 3,
-      "effect": "",
+      "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 50,
       "tags": [
-        "烧烤"
+        "烧烤",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "金"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -1135,11 +1303,14 @@
       "aliases": [],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 1,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤菜",
         "汤羹"
@@ -1162,11 +1333,16 @@
       "aliases": [],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 3,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1191,11 +1367,15 @@
       ],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "荤菜",
         "汤羹"
@@ -1218,11 +1398,14 @@
       "aliases": [],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1245,11 +1428,14 @@
       "aliases": [],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 30,
       "unlockLevel": 1,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "汤羹"
@@ -1272,11 +1458,14 @@
       "aliases": [],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
         "荤菜",
         "汤羹"
@@ -1299,11 +1488,14 @@
       "aliases": [],
       "category": "汤羹",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 35,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤菜",
         "汤羹"
@@ -1312,11 +1504,11 @@
       "ingredients": [
         {
           "name": "肉",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
           "name": "蛋",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -1331,6 +1523,11 @@
       "stamina": 80,
       "unlockLevel": 6,
       "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1338,16 +1535,16 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "鱼类",
-          "rarity": "紫"
-        },
-        {
           "name": "竹笋",
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "紫"
         }
       ]
     },
@@ -1362,6 +1559,11 @@
       "stamina": 80,
       "unlockLevel": 6,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 20,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1373,7 +1575,7 @@
           "rarity": "紫"
         },
         {
-          "name": "竹子",
+          "name": "竹笋",
           "rarity": "普通"
         },
         {
@@ -1393,6 +1595,10 @@
       "stamina": 80,
       "unlockLevel": 0,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1404,7 +1610,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -1424,6 +1630,10 @@
       "stamina": 60,
       "unlockLevel": 0,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1436,7 +1646,7 @@
         },
         {
           "name": "肉",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
           "name": "大蒜",
@@ -1455,6 +1665,10 @@
       "stamina": 50,
       "unlockLevel": 4,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "汤羹"
@@ -1462,12 +1676,12 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "蔬菜类",
-          "rarity": "普通"
+          "name": "水果",
+          "rarity": "紫"
         },
         {
-          "name": "水果类",
-          "rarity": "紫"
+          "name": "蔬菜",
+          "rarity": "普通"
         }
       ]
     },
@@ -1481,7 +1695,11 @@
       "appliance": "煮锅",
       "stamina": 170,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快速翻土 三阶",
+      "effectLimit": "100秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "汤羹"
@@ -1512,11 +1730,14 @@
       "aliases": [],
       "category": "甜点",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 50,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快乐传递 一阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "甜点"
       ],
@@ -1532,7 +1753,7 @@
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -1542,11 +1763,14 @@
       "aliases": [],
       "category": "甜点",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 50,
       "unlockLevel": 6,
-      "effect": "",
+      "effect": "快乐传递 一阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "甜点"
       ],
@@ -1554,7 +1778,7 @@
       "ingredients": [
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
           "name": "小麦",
@@ -1572,23 +1796,26 @@
       "aliases": [],
       "category": "甜点",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 35,
       "unlockLevel": 4,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "甜点"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         },
         {
           "name": "蛋",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -1598,18 +1825,22 @@
       "aliases": [],
       "category": "甜点",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 50,
       "unlockLevel": 5,
       "effect": "快乐传递 一阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "甜点"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         },
         {
@@ -1618,7 +1849,7 @@
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -1628,11 +1859,16 @@
       "aliases": [],
       "category": "甜点",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 35,
       "unlockLevel": 4,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "诺森风味",
+      "sellPrice": 10,
       "tags": [
         "甜点"
       ],
@@ -1643,8 +1879,8 @@
           "rarity": "普通"
         },
         {
-          "name": "牛奶",
-          "rarity": "蓝"
+          "name": "奶",
+          "rarity": "普通"
         }
       ]
     },
@@ -1654,11 +1890,14 @@
       "aliases": [],
       "category": "甜点",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 50,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "甜点"
       ],
@@ -1685,10 +1924,15 @@
       "category": "甜点",
       "tier": "招牌",
       "quality": "紫",
-      "appliance": "煮锅",
+      "appliance": "烤箱",
       "stamina": 70,
       "unlockLevel": 6,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "诺森风味",
+      "sellPrice": 20,
       "tags": [
         "甜点"
       ],
@@ -1719,10 +1963,17 @@
       "stamina": 60,
       "unlockLevel": 0,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "云果",
+      "obtainSource": "友邻事件",
+      "neighbor": "云果",
       "ingredients": [
         {
           "name": "竹笋",
@@ -1741,14 +1992,21 @@
       "category": "甜点",
       "tier": "秘制",
       "quality": "紫",
-      "appliance": "烤箱",
+      "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 30,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "伊佐奇",
+      "obtainSource": "友邻事件",
+      "neighbor": "伊佐奇",
       "ingredients": [
         {
           "name": "稻米",
@@ -1770,22 +2028,28 @@
       "appliance": "烤箱",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 30,
+      "seasoning": "甜",
+      "flavor": "诺森风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "友邻秘制",
+      "obtainSource": "完成友邻事件",
       "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
         {
           "name": "水果",
           "rarity": "紫"
         },
         {
           "name": "奶",
-          "rarity": "普通"
-        },
-        {
-          "name": "小麦",
           "rarity": "普通"
         }
       ]
@@ -1800,11 +2064,18 @@
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "蛮蛮",
+      "obtainSource": "友邻特别玩法",
+      "neighbor": "蛮蛮",
       "ingredients": [
         {
           "name": "小麦",
@@ -1826,11 +2097,18 @@
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "蛮蛮",
+      "obtainSource": "友邻特别玩法",
+      "neighbor": "蛮蛮",
       "ingredients": [
         {
           "name": "小麦",
@@ -1852,11 +2130,18 @@
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "蛮蛮",
+      "obtainSource": "友邻特别玩法",
+      "neighbor": "蛮蛮",
       "ingredients": [
         {
           "name": "小麦",
@@ -1878,7 +2163,11 @@
       "appliance": "烤箱",
       "stamina": 100,
       "unlockLevel": 8,
-      "effect": "大力播撒 二阶",
+      "effect": "大力播洒 二阶",
+      "effectLimit": "8次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "甜点"
       ],
@@ -1912,11 +2201,16 @@
       "appliance": "烤箱",
       "stamina": 70,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快乐传递 二阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "绵朵莉",
+      "obtainSource": "友邻事件",
+      "neighbor": "绵朵莉",
       "ingredients": [
         {
           "name": "小麦",
@@ -1938,11 +2232,16 @@
       "appliance": "烤箱",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快乐传递 二阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "缇卡",
+      "obtainSource": "友邻事件",
+      "neighbor": "缇卡",
       "ingredients": [
         {
           "name": "小麦",
@@ -1956,9 +2255,9 @@
     },
     {
       "id": "r068",
-      "name": "红穗缀桃包",
+      "name": "红穗绛桃包",
       "aliases": [
-        "红穗绛桃包"
+        "红穗缀桃包"
       ],
       "category": "甜点",
       "tier": "秘制",
@@ -1966,11 +2265,18 @@
       "appliance": "烤箱",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
-        "甜点"
+        "甜点",
+        "友邻秘制"
       ],
-      "obtainSource": "蛮蛮",
+      "obtainSource": "友邻事件",
+      "neighbor": "蛮蛮",
       "ingredients": [
         {
           "name": "小麦",
@@ -1992,7 +2298,11 @@
       "appliance": "烤箱",
       "stamina": 70,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "甜点"
       ],
@@ -2008,7 +2318,7 @@
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -2024,7 +2334,10 @@
       "appliance": "烤箱",
       "stamina": 50,
       "unlockLevel": 7,
-      "effect": "快速翻土 二阶",
+      "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "sellPrice": 20,
       "tags": [
         "甜点"
       ],
@@ -2035,12 +2348,12 @@
           "rarity": "紫"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -2055,13 +2368,16 @@
       "stamina": 170,
       "unlockLevel": 9,
       "effect": "大力敲伐 三阶",
+      "effectLimit": "15次",
+      "cookingSeconds": 10,
+      "sellPrice": 50,
       "tags": [
         "甜点"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "奶",
+          "name": "蛋",
           "rarity": "普通"
         },
         {
@@ -2088,7 +2404,11 @@
       "appliance": "烤箱",
       "stamina": 180,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 三阶",
+      "effectLimit": "10次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "甜点"
       ],
@@ -2122,7 +2442,11 @@
       "appliance": "烤箱",
       "stamina": 180,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 三阶",
+      "effectLimit": "10次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 50,
       "tags": [
         "甜点"
       ],
@@ -2156,7 +2480,11 @@
       "appliance": "烤箱",
       "stamina": 180,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 三阶",
+      "effectLimit": "10次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 50,
       "tags": [
         "甜点"
       ],
@@ -2191,6 +2519,9 @@
       "stamina": 170,
       "unlockLevel": 9,
       "effect": "大力敲伐 三阶",
+      "effectLimit": "15次",
+      "cookingSeconds": 10,
+      "sellPrice": 50,
       "tags": [
         "甜点"
       ],
@@ -2220,18 +2551,22 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 30,
       "unlockLevel": 1,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类/鲜花",
+          "name": "水果/鲜花",
           "rarity": "普通"
         },
         {
@@ -2246,22 +2581,25 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 30,
       "unlockLevel": 1,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -2272,11 +2610,14 @@
       "aliases": [],
       "category": "饮品",
       "tier": "秘制",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 35,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2284,10 +2625,6 @@
       "ingredients": [
         {
           "name": "小麦",
-          "rarity": "普通"
-        },
-        {
-          "name": "奶",
           "rarity": "普通"
         },
         {
@@ -2302,22 +2639,25 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 30,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -2330,22 +2670,26 @@
       ],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 35,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -2356,22 +2700,25 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 35,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -2382,11 +2729,15 @@
       "aliases": [],
       "category": "饮品",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 45,
       "unlockLevel": 5,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2402,7 +2753,7 @@
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -2412,11 +2763,15 @@
       "aliases": [],
       "category": "饮品",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 50,
       "unlockLevel": 6,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2442,11 +2797,14 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 35,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2457,7 +2815,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -2468,11 +2826,14 @@
       "aliases": [],
       "category": "饮品",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 50,
       "unlockLevel": 5,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2498,11 +2859,14 @@
       "aliases": [],
       "category": "饮品",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 40,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2528,22 +2892,25 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 35,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "牛奶",
-          "rarity": "蓝"
+          "name": "奶",
+          "rarity": "普通"
         },
         {
-          "name": "水果类/鲜花",
+          "name": "水果/鲜花",
           "rarity": "普通"
         }
       ]
@@ -2556,11 +2923,14 @@
       ],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 35,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2582,11 +2952,14 @@
       "aliases": [],
       "category": "饮品",
       "tier": "宴客",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 60,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2616,11 +2989,15 @@
       "aliases": [],
       "category": "饮品",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 40,
       "unlockLevel": 6,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "塔法风味",
+      "sellPrice": 10,
       "tags": [
         "饮品"
       ],
@@ -2646,22 +3023,26 @@
       "aliases": [],
       "category": "饮品",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "榨汁机",
       "stamina": 30,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
-        "饮品"
+        "饮品",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -2675,11 +3056,16 @@
       ],
       "category": "饮品",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "紫",
       "appliance": "煮锅",
       "stamina": 70,
       "unlockLevel": 6,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "饮品"
       ],
@@ -2690,7 +3076,7 @@
           "rarity": "普通"
         },
         {
-          "name": "鲜花类",
+          "name": "鲜花",
           "rarity": "紫"
         },
         {
@@ -2710,22 +3096,25 @@
       "stamina": 60,
       "unlockLevel": 5,
       "effect": "快乐传递 一阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "紫"
         },
         {
           "name": "小麦",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -2740,18 +3129,22 @@
       "stamina": 50,
       "unlockLevel": 4,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "饮品"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "牛奶",
-          "rarity": "蓝"
+          "name": "谷物",
+          "rarity": "紫"
         },
         {
-          "name": "谷物类",
-          "rarity": "紫"
+          "name": "奶",
+          "rarity": "普通"
         }
       ]
     },
@@ -2765,7 +3158,11 @@
       "appliance": "榨汁机",
       "stamina": 70,
       "unlockLevel": 5,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "饮品"
       ],
@@ -2776,7 +3173,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "紫"
         },
         {
@@ -2795,11 +3192,17 @@
       "appliance": "榨汁机",
       "stamina": 90,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
-        "饮品"
+        "饮品",
+        "友邻秘制"
       ],
-      "obtainSource": "纳蕾娜",
+      "obtainSource": "友邻事件",
+      "neighbor": "纳蕾娜",
       "ingredients": [
         {
           "name": "水果",
@@ -2823,7 +3226,11 @@
       "appliance": "榨汁机",
       "stamina": 60,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "饮品"
       ],
@@ -2839,7 +3246,7 @@
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -2856,6 +3263,9 @@
       "stamina": 60,
       "unlockLevel": 0,
       "effect": "快乐传递 一阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "饮品"
       ],
@@ -2866,12 +3276,12 @@
           "rarity": "紫"
         },
         {
-          "name": "鲜花类",
+          "name": "鲜花",
           "rarity": "普通"
         },
         {
           "name": "奶",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -2885,18 +3295,23 @@
       "appliance": "榨汁机",
       "stamina": 50,
       "unlockLevel": 3,
-      "effect": "",
+      "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 20,
       "tags": [
-        "饮品"
+        "饮品",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "紫"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -2911,7 +3326,11 @@
       "appliance": "榨汁机",
       "stamina": 170,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 二阶",
+      "effectLimit": "8次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "饮品"
       ],
@@ -2926,7 +3345,7 @@
           "rarity": "普通"
         },
         {
-          "name": "苹果",
+          "name": "甜瓜",
           "rarity": "普通"
         },
         {
@@ -2945,7 +3364,11 @@
       "appliance": "榨汁机",
       "stamina": 170,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 50,
       "tags": [
         "饮品"
       ],
@@ -2979,18 +3402,23 @@
       "appliance": "榨汁机",
       "stamina": 110,
       "unlockLevel": 3,
-      "effect": "",
+      "effect": "大力播洒 二阶",
+      "effectLimit": "8次",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "sellPrice": 50,
       "tags": [
-        "饮品"
+        "饮品",
+        "任意食材"
       ],
       "obtainSource": "自由烹饪",
       "ingredients": [
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "金"
         },
         {
-          "name": "任意食材",
+          "name": "素菜/荤菜",
           "rarity": "普通"
         }
       ]
@@ -3001,11 +3429,14 @@
       "aliases": [],
       "category": "炸物",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 35,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "炸物"
@@ -3028,11 +3459,14 @@
       "aliases": [],
       "category": "炸物",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 45,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "炸物"
@@ -3045,10 +3479,10 @@
         },
         {
           "name": "肉",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3066,6 +3500,11 @@
       "stamina": 80,
       "unlockLevel": 5,
       "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "荤菜",
         "炸物"
@@ -3077,7 +3516,7 @@
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         },
         {
@@ -3096,12 +3535,18 @@
       "appliance": "煮锅",
       "stamina": 90,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力敲伐 二阶",
+      "effectLimit": "9次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
-        "炸物"
+        "炸物",
+        "友邻秘制"
       ],
-      "obtainSource": "热贝尔",
+      "obtainSource": "友邻事件",
+      "neighbor": "热贝尔",
       "ingredients": [
         {
           "name": "蘑菇",
@@ -3124,6 +3569,11 @@
       "stamina": 130,
       "unlockLevel": 7,
       "effect": "钓鱼之力 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "炸物"
@@ -3146,15 +3596,21 @@
     },
     {
       "id": "r108",
-      "name": "梦幻茄蛋丸子宴",
-      "aliases": [],
+      "name": "梦幻茄鲞丸子宴",
+      "aliases": [
+        "梦幻茄蛋丸子宴"
+      ],
       "category": "炸物",
       "tier": "宴客",
       "quality": "金",
       "appliance": "煮锅",
       "stamina": 170,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力敲伐 三阶",
+      "effectLimit": "15次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "炸物"
@@ -3185,11 +3641,15 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 2,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3197,11 +3657,11 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3212,11 +3672,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 60,
       "unlockLevel": 7,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3224,15 +3687,15 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "黄色水果",
+          "name": "水果",
           "rarity": "普通"
         },
         {
-          "name": "绿色水果",
+          "name": "黄瓜",
           "rarity": "普通"
         },
         {
-          "name": "红色水果",
+          "name": "胡萝卜",
           "rarity": "普通"
         }
       ]
@@ -3243,11 +3706,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3255,11 +3721,11 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3270,11 +3736,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 45,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "主食"
@@ -3286,7 +3755,7 @@
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3297,11 +3766,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 45,
       "unlockLevel": 2,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "主食"
@@ -3313,7 +3785,7 @@
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3324,11 +3796,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 35,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3336,7 +3811,7 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类/鲜花",
+          "name": "水果/鲜花",
           "rarity": "普通"
         },
         {
@@ -3351,11 +3826,15 @@
       "aliases": [],
       "category": "主食",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 60,
       "unlockLevel": 5,
       "effect": "钓鱼之力 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "主食"
@@ -3382,11 +3861,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 45,
       "unlockLevel": 4,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "荤素菜",
         "主食"
@@ -3398,7 +3880,7 @@
           "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3409,11 +3891,16 @@
       "aliases": [],
       "category": "主食",
       "tier": "招牌",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "烤箱",
       "stamina": 60,
       "unlockLevel": 6,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "塔法风味",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3440,11 +3927,15 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3453,11 +3944,11 @@
       "ingredients": [
         {
           "name": "小麦",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
           "name": "小麦",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -3467,11 +3958,16 @@
       "aliases": [],
       "category": "主食",
       "tier": "宴客",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 8,
       "effect": "大力敲伐 一阶",
+      "effectLimit": "6次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3491,7 +3987,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -3502,11 +3998,14 @@
       "aliases": [],
       "category": "主食",
       "tier": "简单",
-      "quality": "基础",
+      "quality": "蓝",
       "appliance": "煮锅",
       "stamina": 40,
       "unlockLevel": 3,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
       "tags": [
         "素菜",
         "主食"
@@ -3515,10 +4014,10 @@
       "ingredients": [
         {
           "name": "小麦",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -3534,6 +4033,11 @@
       "stamina": 90,
       "unlockLevel": 5,
       "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3545,7 +4049,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -3564,7 +4068,10 @@
       "appliance": "煮锅",
       "stamina": 110,
       "unlockLevel": 8,
-      "effect": "",
+      "effect": "快乐传递 二阶",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3600,6 +4107,10 @@
       "stamina": 90,
       "unlockLevel": 5,
       "effect": "钓鱼之力 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3615,7 +4126,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -3626,11 +4137,16 @@
       "aliases": [],
       "category": "主食",
       "tier": "宴客",
-      "quality": "金",
+      "quality": "紫",
       "appliance": "煮锅",
       "stamina": 110,
       "unlockLevel": 8,
-      "effect": "快速翻土 三阶",
+      "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3651,7 +4167,7 @@
         },
         {
           "name": "谷物",
-          "rarity": "金"
+          "rarity": "紫"
         }
       ]
     },
@@ -3666,6 +4182,10 @@
       "stamina": 60,
       "unlockLevel": 0,
       "effect": "快速翻土 一阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3677,7 +4197,7 @@
           "rarity": "紫"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3694,7 +4214,11 @@
       "appliance": "煮锅",
       "stamina": 70,
       "unlockLevel": 6,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3725,7 +4249,11 @@
       "appliance": "煮锅",
       "stamina": 80,
       "unlockLevel": 0,
-      "effect": "大力敲伐 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3756,7 +4284,11 @@
       "appliance": "煮锅",
       "stamina": 70,
       "unlockLevel": 0,
-      "effect": "大力敲伐 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3769,10 +4301,10 @@
         },
         {
           "name": "肉",
-          "rarity": "蓝"
+          "rarity": "普通"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3788,6 +4320,9 @@
       "stamina": 60,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3799,7 +4334,7 @@
           "rarity": "紫"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -3815,6 +4350,10 @@
       "stamina": 110,
       "unlockLevel": 7,
       "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3822,16 +4361,16 @@
       "obtainSource": "",
       "ingredients": [
         {
+          "name": "海鲜",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜",
+          "rarity": "普通"
+        },
+        {
           "name": "小麦",
           "rarity": "紫"
-        },
-        {
-          "name": "海鲜类",
-          "rarity": "普通"
-        },
-        {
-          "name": "蔬菜类",
-          "rarity": "普通"
         }
       ]
     },
@@ -3846,6 +4385,10 @@
       "stamina": 70,
       "unlockLevel": 4,
       "effect": "轻盈潜行 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3853,11 +4396,11 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "海鲜类",
+          "name": "海鲜",
           "rarity": "紫"
         },
         {
-          "name": "谷物类",
+          "name": "谷物",
           "rarity": "普通"
         }
       ]
@@ -3872,7 +4415,11 @@
       "appliance": "烤箱",
       "stamina": 110,
       "unlockLevel": 8,
-      "effect": "大力播撒 二阶",
+      "effect": "大力播洒 二阶",
+      "effectLimit": "8次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3908,6 +4455,11 @@
       "stamina": 90,
       "unlockLevel": 5,
       "effect": "快速翻土 二阶",
+      "effectLimit": "70秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3919,7 +4471,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -3939,6 +4491,10 @@
       "stamina": 70,
       "unlockLevel": 3,
       "effect": "轻盈潜行 一阶",
+      "effectLimit": "25秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "荤素菜",
         "主食"
@@ -3946,12 +4502,12 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "海鲜类",
+          "name": "海鲜",
           "rarity": "紫"
         },
         {
           "name": "小麦",
-          "rarity": "蓝"
+          "rarity": "普通"
         }
       ]
     },
@@ -3965,7 +4521,11 @@
       "appliance": "煮锅",
       "stamina": 60,
       "unlockLevel": 4,
-      "effect": "大力播撒 一阶",
+      "effect": "大力播洒 一阶",
+      "effectLimit": "4次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 20,
       "tags": [
         "素菜",
         "主食"
@@ -3973,7 +4533,7 @@
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "水果类",
+          "name": "水果",
           "rarity": "普通"
         },
         {
@@ -3993,6 +4553,11 @@
       "stamina": 180,
       "unlockLevel": 8,
       "effect": "钓鱼之力 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 30,
+      "seasoning": "甜、咸",
+      "flavor": "禾夏风味",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4012,7 +4577,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         }
       ]
@@ -4027,7 +4592,11 @@
       "appliance": "煮锅",
       "stamina": 150,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "轻盈潜行 二阶",
+      "effectLimit": "40秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4063,6 +4632,10 @@
       "stamina": 170,
       "unlockLevel": 9,
       "effect": "快速翻土 三阶",
+      "effectLimit": "100秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4078,7 +4651,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -4089,15 +4662,21 @@
     },
     {
       "id": "r139",
-      "name": "梦幻卷心仙卷卷",
-      "aliases": [],
+      "name": "梦幻卷心仙春卷",
+      "aliases": [
+        "梦幻卷心仙卷卷"
+      ],
       "category": "主食",
       "tier": "宴客",
       "quality": "金",
       "appliance": "煮锅",
       "stamina": 160,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "钓鱼之力 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4113,7 +4692,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -4132,7 +4711,11 @@
       "appliance": "煮锅",
       "stamina": 190,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 三阶",
+      "effectLimit": "10次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4144,7 +4727,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -4167,7 +4750,11 @@
       "appliance": "煮锅",
       "stamina": 180,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "轻盈潜行 三阶",
+      "effectLimit": "60秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4183,7 +4770,7 @@
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "蔬菜",
           "rarity": "普通"
         },
         {
@@ -4202,7 +4789,11 @@
       "appliance": "煮锅",
       "stamina": 180,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 三阶",
+      "effectLimit": "10次",
+      "cookingSeconds": 10,
+      "seasoning": "甜、咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4237,7 +4828,11 @@
       "appliance": "烤箱",
       "stamina": 170,
       "unlockLevel": 0,
-      "effect": "",
+      "effect": "大力播洒 三阶",
+      "effectLimit": "10次",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "荤素菜",
         "主食"
@@ -4275,6 +4870,10 @@
       "stamina": 190,
       "unlockLevel": 9,
       "effect": "快速翻土 三阶",
+      "effectLimit": "100秒",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 50,
       "tags": [
         "素菜",
         "主食"
@@ -4303,33 +4902,37 @@
       "id": "r145",
       "name": "阳光菠菠蛋糕",
       "aliases": [],
-      "category": "生日限定",
-      "tier": "生日限定",
-      "quality": "未知",
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
       "appliance": "烤箱",
-      "stamina": -1,
+      "stamina": 90,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "sellPrice": 20,
       "tags": [
         "甜点",
-        "生日限定"
+        "生日限定",
+        "生日蛋糕",
+        "友邻秘制"
       ],
       "obtainSource": "生日当天友邻赠送",
       "ingredients": [
-        {
-          "name": "水果",
-          "rarity": "普通"
-        },
         {
           "name": "菠萝",
           "rarity": "普通"
         },
         {
           "name": "小麦",
-          "rarity": "普通"
+          "rarity": "紫"
         },
         {
           "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -4338,33 +4941,37 @@
       "id": "r146",
       "name": "鲜莓慕雪蛋糕",
       "aliases": [],
-      "category": "生日限定",
-      "tier": "生日限定",
-      "quality": "未知",
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
       "appliance": "烤箱",
-      "stamina": -1,
+      "stamina": 90,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "sellPrice": 20,
       "tags": [
         "甜点",
-        "生日限定"
+        "生日限定",
+        "生日蛋糕",
+        "友邻秘制"
       ],
       "obtainSource": "生日当天友邻赠送",
       "ingredients": [
-        {
-          "name": "水果",
-          "rarity": "普通"
-        },
         {
           "name": "草莓",
           "rarity": "普通"
         },
         {
           "name": "小麦",
-          "rarity": "普通"
+          "rarity": "紫"
         },
         {
           "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
           "rarity": "普通"
         }
       ]
@@ -4373,26 +4980,30 @@
       "id": "r147",
       "name": "原香醇麦蛋糕",
       "aliases": [],
-      "category": "生日限定",
-      "tier": "生日限定",
-      "quality": "未知",
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
       "appliance": "烤箱",
-      "stamina": -1,
+      "stamina": 90,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "sellPrice": 20,
       "tags": [
         "甜点",
-        "生日限定"
+        "生日限定",
+        "生日蛋糕",
+        "友邻秘制"
       ],
       "obtainSource": "生日当天友邻赠送",
       "ingredients": [
         {
           "name": "小麦",
-          "rarity": "紫"
+          "rarity": "普通"
         },
         {
           "name": "小麦",
-          "rarity": "普通"
+          "rarity": "紫"
         },
         {
           "name": "奶",
@@ -4415,10 +5026,13 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "炖菜"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪炖菜时概率触发",
       "ingredients": []
     },
     {
@@ -4432,10 +5046,13 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "烧烤"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪烧烤时概率触发",
       "ingredients": []
     },
     {
@@ -4449,10 +5066,13 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "主食"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪主食时概率触发",
       "ingredients": []
     },
     {
@@ -4466,10 +5086,13 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "炒菜"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪炒菜时概率触发",
       "ingredients": []
     },
     {
@@ -4483,10 +5106,13 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "甜点"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪甜点时概率触发",
       "ingredients": []
     },
     {
@@ -4500,16 +5126,21 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "汤羹"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪汤羹时概率触发",
       "ingredients": []
     },
     {
       "id": "r154",
-      "name": "奇迹盛宴炸串桶",
-      "aliases": [],
+      "name": "奇迹盛宴炸串碗",
+      "aliases": [
+        "奇迹盛宴炸串桶"
+      ],
       "category": "奇迹盛宴",
       "tier": "奇迹盛宴",
       "quality": "金",
@@ -4517,10 +5148,13 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "炸物"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪炸物时概率触发",
       "ingredients": []
     },
     {
@@ -4534,37 +5168,268 @@
       "stamina": 180,
       "unlockLevel": 4,
       "effect": "",
+      "seasoning": "甜、咸",
+      "sellPrice": 200,
       "tags": [
-        "奇迹盛宴"
+        "奇迹盛宴",
+        "饮品"
       ],
-      "obtainSource": "烹饪Lv.4起概率触发",
+      "obtainSource": "烹饪饮品时概率触发",
       "ingredients": []
     },
     {
-      "id": "r156",
-      "name": "蘑菇果蔬烤串",
+      "id": "r157",
+      "name": "姜饼曲奇",
       "aliases": [],
-      "category": "烧烤",
-      "tier": "简单",
-      "quality": "基础",
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "蓝",
       "appliance": "烤箱",
-      "stamina": -1,
+      "stamina": 50,
       "unlockLevel": 0,
       "effect": "",
+      "cookingSeconds": 10,
+      "sellPrice": 10,
       "tags": [
-        "烧烤"
+        "甜点",
+        "暖冬沐雪",
+        "节日"
       ],
       "obtainSource": "",
       "ingredients": [
         {
-          "name": "蘑菇",
+          "name": "蛋",
           "rarity": "普通"
         },
         {
-          "name": "蔬菜类",
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
           "rarity": "普通"
         }
       ]
+    },
+    {
+      "id": "r158",
+      "name": "年有余庆羹",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "秘制",
+      "quality": "蓝",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
+      "tags": [
+        "汤羹",
+        "荤素菜",
+        "暖冬沐雪",
+        "节日",
+        "新春"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r159",
+      "name": "庆祝时刻蛋糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "蓝",
+      "appliance": "烤箱",
+      "stamina": 50,
+      "unlockLevel": 0,
+      "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
+      "tags": [
+        "甜点",
+        "生日蛋糕",
+        "友邻秘制"
+      ],
+      "obtainSource": "完成友邻事件",
+      "ingredients": [
+        {
+          "name": "水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r160",
+      "name": "新春汤圆",
+      "aliases": [],
+      "category": "主食",
+      "tier": "秘制",
+      "quality": "蓝",
+      "appliance": "煮锅",
+      "stamina": 50,
+      "unlockLevel": 0,
+      "effect": "",
+      "cookingSeconds": 30,
+      "seasoning": "咸",
+      "sellPrice": 10,
+      "tags": [
+        "主食",
+        "素菜",
+        "暖冬沐雪",
+        "节日"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r161",
+      "name": "新春饺子",
+      "aliases": [],
+      "category": "主食",
+      "tier": "秘制",
+      "quality": "蓝",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "咸",
+      "sellPrice": 10,
+      "tags": [
+        "主食",
+        "荤素菜",
+        "暖冬沐雪",
+        "节日"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "谷物",
+          "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r162",
+      "name": "羊羊得意糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "蓝",
+      "appliance": "煮锅",
+      "stamina": 50,
+      "unlockLevel": 0,
+      "effect": "",
+      "cookingSeconds": 10,
+      "seasoning": "甜",
+      "sellPrice": 10,
+      "tags": [
+        "甜点",
+        "暖冬沐雪",
+        "节日",
+        "新春"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r163",
+      "name": "神秘的果汁",
+      "aliases": [],
+      "category": "神秘菜肴",
+      "tier": "",
+      "quality": "普通",
+      "appliance": "榨汁机",
+      "stamina": 10,
+      "unlockLevel": 0,
+      "effect": "神秘的味道",
+      "effectLimit": "180秒",
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
+      "tags": [
+        "神秘菜肴"
+      ],
+      "obtainSource": "烹饪失败或食材不匹配",
+      "ingredients": []
+    },
+    {
+      "id": "r164",
+      "name": "神秘的烘焙",
+      "aliases": [],
+      "category": "神秘菜肴",
+      "tier": "",
+      "quality": "普通",
+      "appliance": "烤箱",
+      "stamina": 10,
+      "unlockLevel": 0,
+      "effect": "神秘的味道",
+      "effectLimit": "180秒",
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
+      "tags": [
+        "神秘菜肴"
+      ],
+      "obtainSource": "烹饪失败或食材不匹配",
+      "ingredients": []
+    },
+    {
+      "id": "r165",
+      "name": "神秘的菜",
+      "aliases": [],
+      "category": "神秘菜肴",
+      "tier": "",
+      "quality": "普通",
+      "appliance": "煮锅",
+      "stamina": 10,
+      "unlockLevel": 0,
+      "effect": "神秘的味道",
+      "effectLimit": "180秒",
+      "seasoning": "甜、咸",
+      "sellPrice": 10,
+      "tags": [
+        "神秘菜肴"
+      ],
+      "obtainSource": "烹饪失败或食材不匹配",
+      "ingredients": []
     }
   ]
 }

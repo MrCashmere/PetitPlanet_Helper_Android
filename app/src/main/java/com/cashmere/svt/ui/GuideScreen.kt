@@ -20,13 +20,21 @@ import kotlinx.coroutines.launch
 
 private val recipeSuggestions=listOf(
     "热门食材" to listOf("海鲜","鱼类","虾类","龙虾","小麦","稻米","番茄","蘑菇","草莓","甜瓜","竹笋"),
-    "特殊效果" to listOf("钓鱼之力","快速翻土","大力敲伐","大力播撒","轻盈潜行","快乐传递")
+    "特殊效果" to listOf("钓鱼之力","快速翻土","大力敲伐","大力播洒","轻盈潜行","快乐传递","神秘的味道"),
+    "调味与风味" to listOf("甜味","咸味","禾夏风味","塔法风味","诺森风味"),
+    "烹饪时间" to listOf("10秒","20秒","30秒")
 )
 
 private fun GuideFilter.categoriesFor(book: Guidebook,catalog: Boolean): List<String> {
     if (catalog) return book.catalog.asSequence().filter { (group==ALL || it.group==group) && (expanded || it.scope=="公测") }
         .map { it.category }.filter(String::isNotEmpty).distinct().toList()
-    val available=book.recipes.filter { group==ALL || it.appliance==group }.mapTo(mutableSetOf()) { it.category }
+    val available=buildSet {
+        for (recipe in book.recipes) {
+            if (group!=ALL && recipe.appliance!=group) continue
+            add(recipe.category)
+            if (recipe.birthday) add("生日限定")
+        }
+    }
     return categories.filter { it in available }
 }
 
@@ -55,7 +63,7 @@ fun GuideScreen(chrome: Chrome,guides: GuidebookState,appliance: String,initialI
     val categories=remember(book,filter.group,filter.expanded,catalog) { listOf(ALL)+filter.categoriesFor(book,catalog) }
     ScreenFrame(chrome,TabOptions(if (catalog) catalogGroups else appliances,filter.group) { scopeFilter(filter.copy(group=it)) },
         search={ searching=true },covered=searching || detail!=null,sheet=sheet,overlay={ source ->
-            SearchContainer(searching) { SearchOverlay(if (catalog) "搜索图鉴" else "搜索菜谱",if (catalog) "名称、分类、属性或编号" else "菜名、食材或特效",
+            SearchContainer(searching) { SearchOverlay(if (catalog) "搜索图鉴" else "搜索菜谱",if (catalog) "名称、分类、属性或编号" else "菜名、食材、特效或风味",
                 filter.keyword,suggestions=if (catalog) listOf("分类" to catalogGroups.drop(1)) else recipeSuggestions,
                 close={ searching=false },results={ q,_ ->
                     if (q.isBlank()) emptyList() else results(filter.copy(keyword=q,ingredient="")).map { Hit(chrome.page,it.name,it.id,it.category) }
@@ -84,8 +92,8 @@ fun GuideScreen(chrome: Chrome,guides: GuidebookState,appliance: String,initialI
             scopeFilter(filter.copy(expanded=it=="含三测与扩展"))
         } }
         item { ChipStrip {
-            val quality=if (catalog) listOf("全部品质","普通","蓝品","紫品","金品") else listOf("全部品质","基础","紫品","金品")
-            quality.forEach { Pill(it,filter.quality==it) { update(filter.copy(quality=it)) } }
+            val activeQuality=if (catalog) filter.quality else filter.recipeQuality
+            listOf("全部品质","普通","蓝品","紫品","金品").forEach { Pill(it,activeQuality==it) { update(filter.copy(quality=it)) } }
             Pill(if (catalog) "仅看套装" else "仅看特效",filter.special) { update(filter.copy(special=!filter.special)) }
         } }
         if (!catalog) item { Choices(listOf("全部档位")+tiers,filter.tier) { update(filter.copy(tier=it)) } }
@@ -110,7 +118,7 @@ private fun GuideCard(entry: GuideEntry,pick: () -> Unit,tag: (String) -> Unit, 
             Label(entry.name,16,weight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
             when (entry) {
                 is Recipe -> {
-                    if (entry.quality in listOf("紫","金")) Rarity(entry.quality+"品")
+                    Rarity(entry.quality)
                     if (entry.tier.isNotBlank()) Pill(entry.tierLabel,size=11)
                     if (entry.stamina>0) Pill("${entry.stamina} 力气",size=11)
                 }
@@ -169,19 +177,28 @@ fun MaterialGlassDetailSheet(source: Backdrop,sheet: GlassSheetState,target: Gui
                                 entry.appliance.takeUnless { it=="无" }.orEmpty(),"Lv.${entry.unlockLevel}".takeIf { entry.unlockLevel>0 }.orEmpty())
                                 .filter(String::isNotEmpty).forEach { Pill(it,size=12) }
                         }
-                        DetailGroup {
-                            InfoRow("恢复力气",if (entry.stamina>0) entry.stamina.toString() else "未标注")
-                            InfoRow("特殊效果",entry.effect.ifEmpty { "无" })
-                            if (entry.obtainSource.isNotEmpty()) InfoRow("获取途径",entry.sourceLabel)
-                        }
                         if (entry.ingredients.isNotEmpty()) {
                             Label("食材",15,weight=FontWeight.SemiBold)
                             FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                 entry.ingredients.forEach { i ->
                                     val (ink,fill)=palette.rarity(i.rarity)
-                                    Pill(i.formula,ink=ink.c,fill=fill.c) { ingredient(i.name) }
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                                        i.choices.forEachIndexed { index, name ->
+                                            if (index > 0) Label("或",12,palette.textSecondary.c)
+                                            Pill(i.label(name),ink=ink.c,fill=fill.c) { ingredient(name) }
+                                        }
+                                    }
                                 }
                             }
+                        }
+                        DetailGroup {
+                            InfoRow("恢复力气",if (entry.stamina>0) entry.stamina.toString() else "未标注")
+                            InfoRow("特殊效果",entry.effectLabel.ifEmpty { "无" })
+                            if (entry.cookingSeconds>0) InfoRow("烹饪时间","${entry.cookingSeconds}秒")
+                            if (entry.seasoning.isNotEmpty()) InfoRow("调味",entry.seasoning)
+                            if (entry.flavor.isNotEmpty()) InfoRow("星系风味",entry.flavor)
+                            if (entry.sellPrice>0) InfoRow("售价",entry.sellPrice.toString())
+                            if (entry.obtainSource.isNotEmpty()) InfoRow("获取途径",entry.sourceLabel)
                         }
                         Related("相关菜谱",remember(book,entry) { book.related(entry) },pick)
                     }

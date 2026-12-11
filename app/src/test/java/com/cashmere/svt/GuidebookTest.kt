@@ -17,11 +17,11 @@ class GuidebookTest {
             File(assets,"planet-catalog.json").bufferedReader().use(::readCatalog))
     }
     @Test fun bundledBytesMatchHarmony() {
-        assertEquals("060b298f3fe93f6adecf37f34884ef78e099683c012f8a6cabe6fc1644b8c288",sha(File(assets,"planet-recipes.json").readBytes()))
+        assertEquals("b222c1be92b25419a8e22037fcbc745ebae246959c9ba0ba621b18578f96269d",sha(File(assets,"planet-recipes.json").readBytes()))
         assertEquals("bcc9a9630f7a365ea2a706ff1f09ce13f8bc863d0704292cec060e88bd56875e",sha(File(assets,"planet-catalog.json").readBytes()))
     }
     @Test fun streamingReaderPreservesEveryRecordAndItsOrder() {
-        assertEquals("fa6e94cc367a2aa39714e2bbcda7b6db2ffe78c8fc00a400e1ebd7994eb8927d", digest(book.recipes.map { it.toString() }))
+        assertEquals("2d5afc760801060cafd689380841c868fe7718ed11a244d25ecf1558dee7c910", digest(book.recipes.map { it.toString() }))
         assertEquals("f468e79a446f079104cf3671fa60110c61be1c7036e01320f208c3818aa5abf8", digest(book.catalog.map { it.toString() }))
     }
     @Test fun searchIndexesAreDeferredUntilFirstTextQueryThenReused() {
@@ -48,14 +48,20 @@ class GuidebookTest {
         assertEquals(listOf("true","3","A"), item.tags)
         assertEquals("N", item.name)
     }
-    @Test fun allRecipesHaveUniqueIds() {
-        assertEquals(156,book.recipes.size); assertEquals(156,book.recipes.distinctBy { it.id }.size)
+    @Test fun recipesAreUniqueAndSpecialOutcomesHaveNoFixedSlots() {
+        assertEquals(164,book.recipes.size)
+        assertEquals(164,book.recipes.distinctBy { it.id }.size)
+        assertEquals(164,book.recipes.distinctBy { it.name }.size)
+        assertEquals(153,book.recipes.count { it.ingredients.isNotEmpty() })
+        assertEquals(8,book.recipes.count { it.category=="奇迹盛宴" && it.ingredients.isEmpty() })
+        assertEquals(3,book.recipes.count { it.category=="神秘菜肴" && it.ingredients.isEmpty() })
+        assertTrue(book.recipes.all { it.sellPrice>0 && it.stamina>0 && it.quality!="未知" })
     }
     @Test fun appliancesIncludeUncookableRecipesOnlyInAll() {
-        assertEquals(listOf(156,79,23,46),appliances.map { GuideFilter(group=it).recipes(book.recipes).size })
+        assertEquals(listOf(164,83,24,49),appliances.map { GuideFilter(group=it).recipes(book.recipes).size })
     }
     @Test fun effectFilterAndQualityTierIntersect() {
-        assertEquals(62,GuideFilter(special=true).recipes(book.recipes).size)
+        assertEquals(102,GuideFilter(special=true).recipes(book.recipes).size)
         val results=GuideFilter(group="煮锅",category="炖菜",quality="紫品",tier="宴客",special=true,keyword="钓鱼 龙虾").recipes(book.recipes)
         assertTrue(results.any { it.id=="r012" }); assertTrue(results.all { it.appliance=="煮锅" && it.quality=="紫" && it.effect.contains("钓鱼") })
     }
@@ -65,9 +71,38 @@ class GuidebookTest {
         assertTrue(book.recipes.first().copy(ingredients=listOf(Ingredient("牛奶","普通"))).uses("奶"))
     }
     @Test fun copyTextKeepsOrderRepeatedIngredientsAndPunctuation() {
-        assertEquals("炒鲜蔬（煮锅）：蔬菜类 + 蔬菜类｜40力气｜大力播撒 一阶",book.recipes.first().copyText)
-        assertEquals("鲜风龙虾锅（煮锅）：龙虾(紫) + 淡水鱼 + 贝类 + 蘑菇｜120力气｜钓鱼之力 二阶",book.recipes.single { it.id=="r012" }.copyText)
-        assertEquals("奇迹盛宴大锅炖：烹饪Lv.4起概率触发｜180力气",book.recipes.single { it.id=="r148" }.copyText)
+        assertEquals("炒鲜蔬（煮锅）：蔬菜 + 蔬菜｜烹饪10秒｜40力气｜大力播洒 一阶 · 4次",book.recipes.first().copyText)
+        assertEquals("鲜风龙虾锅（煮锅）：龙虾(紫) + 淡水鱼 + 贝类 + 蘑菇｜烹饪10秒｜120力气｜钓鱼之力 二阶 · 40秒",book.recipes.single { it.id=="r012" }.copyText)
+        assertEquals("奇迹盛宴大锅炖：烹饪炖菜时概率触发｜180力气",book.recipes.single { it.id=="r148" }.copyText)
+        assertEquals("和煦花果茶（煮锅）：（水果或鲜花） + 鲜花｜烹饪10秒｜30力气",book.recipes.single { it.id=="r076" }.copyText)
+    }
+    @Test fun alternativeSlotSupportsBothLookupsAndKeepsRaritySeparateFromColor() {
+        for (name in listOf("水果", "鲜花")) {
+            val rows = GuideFilter(ingredient=name,keyword=name).recipes(book.recipes)
+            assertTrue(rows.any { it.name=="天然沙拉" })
+            assertTrue(rows.any { it.name=="花果罐罐奶" })
+            assertFalse(rows.any { it.name=="蓝莓桃包" })
+        }
+        val mixed = book.recipes.single { it.name=="梦幻什锦饮" }
+        assertEquals("（素菜(金)或荤菜(金)）", mixed.ingredients.first().formula)
+        assertEquals(3, GuideFilter(keyword="金色荤菜").recipes(book.recipes).size)
+        assertEquals("蓝色水果", book.recipes.single { it.name=="蓝莓桃包" }.ingredients.last().formula)
+        val salad = book.recipes.single { it.name=="天然沙拉" }
+        val flower = book.recipes.single { it.name=="甜瓜珍色花茶" }
+        assertEquals(listOf(flower), Guidebook(listOf(salad,flower),emptyList()).related(salad))
+    }
+    @Test fun recipeSearchIncludesSeasoningDurationSourcesAndOldNames() {
+        val dish = globalHits(book,"鹤玉 禾夏风味 甜味 30秒","菜谱").single()
+        assertEquals("地三鲜",dish.name)
+        assertEquals("鹤玉 · 友邻事件",book.recipes.single { it.id==dish.key }.sourceLabel)
+        assertEquals("奇迹盛宴炸串碗",globalHits(book,"奇迹盛宴炸串桶","菜谱").single().name)
+        assertEquals(GuideFilter(keyword="大力播洒").recipes(book.recipes),GuideFilter(keyword="大力播撒").recipes(book.recipes))
+        assertEquals(listOf(123,3,27),listOf("10秒","20秒","30秒").map { GuideFilter(keyword=it).recipes(book.recipes).size })
+        assertEquals(25, GuideFilter(keyword="秘方").recipes(book.recipes).size)
+        assertEquals(3, GuideFilter(tier="秘制", category="生日限定").recipes(book.recipes).size)
+        assertEquals(3, GuideFilter(tier="生日限定", category="甜点",quality="紫品").recipes(book.recipes).size)
+        assertEquals(60, GuideFilter(quality="蓝品").recipes(book.recipes).size)
+        assertEquals(GuideFilter(quality="蓝品").recipes(book.recipes),GuideFilter(quality="基础").recipes(book.recipes))
     }
     @Test fun relatedRecipesExcludeSelfAndDeduplicate() {
         val item=book.recipes.first(); val related=book.related(item)
