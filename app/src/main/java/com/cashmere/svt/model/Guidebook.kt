@@ -1,0 +1,266 @@
+package com.cashmere.svt.model
+
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import java.io.IOException
+import java.io.Reader
+
+const val ALL = "全部"
+val appliances = listOf(ALL, "煮锅", "榨汁机", "烤箱")
+val catalogGroups = listOf(ALL, "昆虫", "鱼类", "家具", "服饰", "杂物")
+val categories = listOf("炒菜", "炖菜", "烧烤", "汤羹", "甜点", "饮品", "炸物", "主食", "生日限定", "奇迹盛宴")
+val tiers = listOf("简单", "招牌", "宴客", "秘制", "生日限定", "奇迹盛宴")
+private val ingredientClass = Regex("(水果|海鲜|鲜花|谷物|蔬菜)类")
+private fun ingredientKey(s: String) = s.trim().lowercase().replace(ingredientClass, "$1").replace("牛奶", "奶")
+
+data class Ingredient(val name: String, val rarity: String) {
+    val key by lazy(LazyThreadSafetyMode.NONE) { ingredientKey(name) }
+    val formula get() = if (rarity == "普通") name else "$name($rarity)"
+}
+
+sealed interface GuideEntry {
+    val id: String
+    val name: String
+    val category: String
+    val quality: String
+    val tags: List<String>
+    val meta: String
+    val copyText: String
+}
+
+data class Recipe(
+    override val id: String, override val name: String, override val category: String,
+    override val quality: String, override val tags: List<String>, val aliases: List<String>,
+    val appliance: String, val tier: String, val stamina: Int, val unlockLevel: Int,
+    val effect: String, val obtainSource: String, val ingredients: List<Ingredient>
+) : GuideEntry {
+    private val fields by lazy(LazyThreadSafetyMode.NONE) {
+        listOf(name, effect, category, tier, appliance, obtainSource) + aliases + tags + ingredients.map { it.name }
+    }
+    fun uses(name: String) = ingredients.any { it.key == ingredientKey(name) }
+    fun matches(words: List<String>) = words.all { w -> fields.any { it.contains(w, true) } || uses(w) }
+    private val secret get() = tier == "秘制" && obtainSource.isNotEmpty() && obtainSource !in listOf("自由烹饪", "友邻秘制")
+    val tierLabel get() = if (secret) "秘制·$obtainSource" else tier
+    val sourceLabel get() = if (secret) "友邻秘制 · $obtainSource" else obtainSource
+    override val meta get() = listOfNotNull(appliance.takeUnless { it == "无" }, category.takeIf { it.isNotEmpty() },
+        "Lv.$unlockLevel".takeIf { unlockLevel > 0 }).joinToString(" · ")
+    override val copyText: String get() {
+        val title = if (appliance == "无") name else "$name（$appliance）"
+        val formula = if (ingredients.isEmpty()) obtainSource else ingredients.joinToString(" + ") { it.formula }
+        val details = listOf(formula, "${stamina}力气".takeIf { stamina > 0 }.orEmpty(), effect).filter(String::isNotBlank)
+        return if (details.isEmpty()) title else title + "：" + details.joinToString("｜")
+    }
+}
+
+data class CatalogItem(
+    override val id: String, override val name: String, override val category: String,
+    override val quality: String, override val tags: List<String>, val group: String,
+    val scope: String, val nameEn: String, val scientificName: String, val collection: String,
+    val number: String, val sourceId: String, val size: String, val sets: List<String>
+) : GuideEntry {
+    val searchText by lazy(LazyThreadSafetyMode.NONE) {
+        (listOf(name, nameEn, scientificName, group, category, collection, number, sourceId, quality, scope) + tags + sets)
+        .joinToString(" ").lowercase()
+    }
+    override val meta get() = listOf(scope, group, category).filter(String::isNotBlank).joinToString(" · ")
+    val info get() = listOf("英文名" to nameEn, "学名" to scientificName, "收录范围" to scope, "分类" to "$group · $category",
+        "分组" to collection.takeUnless { it == category }.orEmpty(), "编号" to number.ifEmpty { "未标注" },
+        "ID" to sourceId.takeUnless { it == number }.orEmpty(), "品质" to quality.ifEmpty { "未标注" },
+        "尺寸" to size, "套装" to sets.joinToString("、")).filter { it.second.isNotEmpty() }
+    override val copyText get() = listOf(name, nameEn, scientificName, scope, group, category, collection,
+        "编号 $number".takeIf { number.isNotEmpty() }.orEmpty(), "ID $sourceId".takeIf { sourceId.isNotEmpty() }.orEmpty(),
+        quality, size, sets.joinToString("、"), tags.joinToString("、")).filter(String::isNotEmpty).joinToString("｜")
+}
+
+data class GuideFilter(
+    val group: String = ALL, val category: String = ALL, val quality: String = "全部品质",
+    val tier: String = "全部档位", val special: Boolean = false, val expanded: Boolean = false,
+    val keyword: String = "", val ingredient: String = "", val tag: String = ""
+) : java.io.Serializable {
+    private companion object {
+        // Preserve the unminified app's saved filters when R8 removes the empty class initializer.
+        private const val serialVersionUID: Long = -855663595478234048L
+    }
+
+    fun recipes(rows: List<Recipe>): List<Recipe> {
+        val words = keyword.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+        return rows.filter {
+            (group == ALL || it.appliance == group) && (category == ALL || it.category == category) &&
+                (quality == "全部品质" || quality.removeSuffix("品") == it.quality) && (tier == "全部档位" || tier == it.tier) &&
+                (!special || it.effect.isNotEmpty()) && (ingredient.isEmpty() || it.uses(ingredient)) && it.matches(words)
+        }
+    }
+    fun catalog(rows: List<CatalogItem>): List<CatalogItem> {
+        val term = keyword.trim().lowercase()
+        return rows.filter {
+            (expanded || it.scope == "公测") && (group == ALL || it.group == group) &&
+                (category == ALL || it.category == category) && (quality == "全部品质" || it.quality == quality) &&
+                (!special || it.sets.isNotEmpty()) && (tag.isEmpty() || tag in it.tags) && (term.isEmpty() || term in it.searchText)
+        }
+    }
+}
+
+data class Guidebook(val recipes: List<Recipe>, val catalog: List<CatalogItem>) {
+    val publicCount = catalog.count { it.scope == "公测" }
+    fun related(recipe: Recipe) = recipe.ingredients.asSequence().flatMap { ingredient ->
+        recipes.asSequence().filter { it.id != recipe.id && it.uses(ingredient.name) }.take(4)
+    }.distinctBy { it.id }.take(4).toList()
+
+    fun related(item: CatalogItem, bySet: Boolean, expanded: Boolean): List<CatalogItem> {
+        val rows = catalog.asSequence().filter { it.id != item.id && it.group == item.group && (expanded || it.scope == "公测") }
+        return if (bySet) rows.filter { it.sets.any(item.sets::contains) }.toList()
+        else rows.filter { it.collection == item.collection }.take(8).toList()
+    }
+}
+
+private fun JsonReader.text(): String = when (peek()) {
+    JsonToken.STRING, JsonToken.NUMBER -> nextString().trim()
+    JsonToken.BOOLEAN -> nextBoolean().toString()
+    else -> { skipValue(); "" }
+}
+
+private inline fun JsonReader.fields(read: (String) -> Unit) {
+    beginObject()
+    while (hasNext()) read(nextName())
+    endObject()
+}
+
+private inline fun <T> JsonReader.list(read: () -> T?): List<T> {
+    if (peek() != JsonToken.BEGIN_ARRAY) {
+        skipValue()
+        return emptyList()
+    }
+    beginArray()
+    val result = buildList { while (hasNext()) read()?.let(::add) }
+    endArray()
+    return result
+}
+
+private fun JsonReader.strings() = list { text().takeIf(String::isNotEmpty) }
+
+private fun JsonReader.ingredient(): Ingredient? {
+    if (peek() != JsonToken.BEGIN_OBJECT) { skipValue(); return null }
+    var name = ""
+    var rarity = ""
+    fields { when (it) {
+        "name" -> name = text()
+        "rarity" -> rarity = text()
+        else -> skipValue()
+    } }
+    return name.takeIf(String::isNotEmpty)?.let {
+        Ingredient(it, if (rarity in ingredientRarities) rarity else "普通")
+    }
+}
+
+private val ingredientRarities = setOf("蓝", "紫", "金")
+private val recipeQualities = setOf("基础", "紫", "金")
+
+private fun JsonReader.recipe(): Recipe? {
+    if (peek() != JsonToken.BEGIN_OBJECT) { skipValue(); return null }
+    var id = ""
+    var name = ""
+    var category = ""
+    var quality = "未知"
+    var appliance = "无"
+    var tier = ""
+    var stamina = -1
+    var level = 0
+    var effect = ""
+    var source = ""
+    var tags = emptyList<String>()
+    var aliases = emptyList<String>()
+    var ingredients = emptyList<Ingredient>()
+    fields { when (it) {
+        "id" -> id = text()
+        "name" -> name = text()
+        "category" -> category = text().takeIf(categories::contains).orEmpty()
+        "quality" -> quality = text().takeIf(recipeQualities::contains) ?: "未知"
+        "appliance" -> appliance = text().takeIf { a -> a != ALL && a in appliances } ?: "无"
+        "tier" -> tier = text().takeIf(tiers::contains).orEmpty()
+        "stamina" -> stamina = text().toIntOrNull()?.takeIf { n -> n > 0 } ?: -1
+        "unlockLevel" -> level = text().toIntOrNull()?.coerceAtLeast(0) ?: 0
+        "effect" -> effect = text()
+        "obtainSource" -> source = text()
+        "tags" -> tags = strings()
+        "aliases" -> aliases = strings()
+        "ingredients" -> ingredients = list { ingredient() }
+        else -> skipValue()
+    } }
+    if (id.isEmpty() || name.isEmpty()) return null
+    return Recipe(id, name, category, quality, tags, aliases, appliance, tier, stamina, level, effect, source, ingredients)
+}
+
+fun readRecipes(reader: Reader): List<Recipe> {
+    val json = JsonReader(reader)
+    var recipes = emptyList<Recipe>()
+    return try {
+        json.fields { if (it == "recipes") recipes = json.list { json.recipe() } else json.skipValue() }
+        if (json.peek() == JsonToken.END_DOCUMENT) recipes else emptyList()
+    } catch (_: IOException) { emptyList() }
+      catch (_: IllegalStateException) { emptyList() }
+}
+
+private fun JsonReader.sizeRange(): String {
+    if (peek() != JsonToken.BEGIN_OBJECT) { skipValue(); return "" }
+    var min = ""
+    var max = ""
+    var unit = ""
+    fields { when (it) {
+        "min" -> min = text()
+        "max" -> max = text()
+        "unit" -> unit = text()
+        else -> skipValue()
+    } }
+    return "$min–$max $unit"
+}
+
+private fun JsonReader.catalogItem(): CatalogItem {
+    var id = ""
+    var name = ""
+    var category = ""
+    var quality = ""
+    var group = ""
+    var scope = ""
+    var nameEn = ""
+    var scientificName = ""
+    var collection = ""
+    var number = ""
+    var sourceId = ""
+    var size = ""
+    var tags = emptyList<String>()
+    var sets = emptyList<String>()
+    fields { when (it) {
+        "id" -> id = text()
+        "name" -> name = text()
+        "category" -> category = text()
+        "quality" -> quality = text()
+        "group" -> group = text()
+        "scope" -> scope = text()
+        "nameEn" -> nameEn = text()
+        "scientificName" -> scientificName = text()
+        "collection" -> collection = text()
+        "number" -> number = text()
+        "sourceId" -> sourceId = text()
+        "sizeRange" -> size = sizeRange()
+        "tags" -> tags = strings()
+        "sets" -> sets = strings()
+        else -> skipValue()
+    } }
+    return CatalogItem(id, name, category, quality, tags, group, scope, nameEn, scientificName, collection, number, sourceId, size, sets)
+}
+
+fun readCatalog(reader: Reader): List<CatalogItem> {
+    val json = JsonReader(reader)
+    var version = ""
+    var items: List<CatalogItem>? = null
+    json.fields { when (it) {
+        "version" -> version = json.text()
+        "items" -> {
+            require(json.peek() == JsonToken.BEGIN_ARRAY)
+            items = json.list { json.catalogItem() }
+        }
+        else -> json.skipValue()
+    } }
+    require(json.peek() == JsonToken.END_DOCUMENT && version.isNotEmpty())
+    return requireNotNull(items)
+}

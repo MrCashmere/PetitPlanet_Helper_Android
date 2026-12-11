@@ -1,0 +1,4570 @@
+{
+  "version": "2026-12-10",
+  "recipes": [
+    {
+      "id": "r001",
+      "name": "炒鲜蔬",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 3,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "素菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r002",
+      "name": "炒蟹贝",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 45,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蟹类",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r003",
+      "name": "汤汁番茄鱼",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 45,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "rarity": "蓝"
+        },
+        {
+          "name": "淡水鱼",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r004",
+      "name": "鲜果叻沙海鲜",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 45,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "海鲜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r005",
+      "name": "刺锅海胆蒸蛋",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 7,
+      "effect": "轻盈潜行 一阶",
+      "tags": [
+        "荤菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海胆",
+          "rarity": "紫"
+        },
+        {
+          "name": "蟹类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蛋",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r006",
+      "name": "满满大烩菜",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 6,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "素菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "玉米",
+          "rarity": "紫"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r007",
+      "name": "地三鲜",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "炒菜"
+      ],
+      "obtainSource": "鹤玉",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "rarity": "普通"
+        },
+        {
+          "name": "茄子",
+          "rarity": "紫"
+        },
+        {
+          "name": "辣椒",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r008",
+      "name": "梦幻海岸虾鱼筵",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 170,
+      "unlockLevel": 8,
+      "effect": "轻盈潜行 三阶",
+      "tags": [
+        "荤素菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "虾类",
+          "rarity": "金"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r009",
+      "name": "梦幻锦绣香蔬宴",
+      "aliases": [],
+      "category": "炒菜",
+      "tier": "招牌",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 140,
+      "unlockLevel": 7,
+      "effect": "快速翻土 二阶",
+      "tags": [
+        "素菜",
+        "炒菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蔬菜类",
+          "rarity": "金"
+        },
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        },
+        {
+          "name": "鲜花类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r010",
+      "name": "蒸海鲜",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 45,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "rarity": "普通"
+        },
+        {
+          "name": "海鲜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r011",
+      "name": "家常什锦砂锅",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 30,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "炖菜"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r012",
+      "name": "鲜风龙虾锅",
+      "aliases": [
+        "梦幻鲜风龙虾锅"
+      ],
+      "category": "炖菜",
+      "tier": "宴客",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 120,
+      "unlockLevel": 8,
+      "effect": "钓鱼之力 二阶",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "rarity": "紫"
+        },
+        {
+          "name": "淡水鱼",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r013",
+      "name": "果香鱼壶",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 3,
+      "effect": "钓鱼之力 一阶",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r014",
+      "name": "冬虫夏草煲",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "素菜",
+        "炖菜"
+      ],
+      "obtainSource": "多杰朗",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r015",
+      "name": "番笋红宋汤",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 7,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "rarity": "紫"
+        },
+        {
+          "name": "土豆",
+          "rarity": "普通"
+        },
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r016",
+      "name": "珍稀什锦砂锅",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 50,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "炖菜"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "紫"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r017",
+      "name": "卡拉红汁炖肉",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 90,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "哈佩诺",
+      "ingredients": [
+        {
+          "name": "荤菜",
+          "rarity": "紫"
+        },
+        {
+          "name": "谷物",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r018",
+      "name": "胡萝卜炖肉",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 50,
+      "unlockLevel": 4,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "胡萝卜",
+          "rarity": "紫"
+        },
+        {
+          "name": "肉",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r019",
+      "name": "辣龙虾过海",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 90,
+      "unlockLevel": 6,
+      "effect": "轻盈潜行 二阶",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "rarity": "紫"
+        },
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "辣椒",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r020",
+      "name": "梦幻双色升鱼筵",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 140,
+      "unlockLevel": 7,
+      "effect": "钓鱼之力 三阶",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "淡水鱼",
+          "rarity": "金"
+        },
+        {
+          "name": "绿色蔬菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "红色蔬菜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r021",
+      "name": "梦幻海贝海鲜烩",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 170,
+      "unlockLevel": 8,
+      "effect": "轻盈潜行 三阶",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "蟹类",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r022",
+      "name": "梦幻什锦砂锅",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "简单",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 110,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "炖菜"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "金"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r023",
+      "name": "梦幻蒜辣蟹肉煲",
+      "aliases": [],
+      "category": "炖菜",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 190,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炖菜"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "大蒜",
+          "rarity": "普通"
+        },
+        {
+          "name": "辣椒",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "蟹类",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r024",
+      "name": "菠香烤鱼串",
+      "aliases": [
+        "菠香煨鱼串"
+      ],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 45,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "菠萝",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r025",
+      "name": "蔬风烤鱼",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 45,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "淡水鱼",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r026",
+      "name": "炽汁多果烤串",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 30,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r027",
+      "name": "蘑菇果蔬烤串",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 40,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r028",
+      "name": "家常什锦烧烤",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 30,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "烧烤"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r029",
+      "name": "果酥烤鱼",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 70,
+      "unlockLevel": 4,
+      "effect": "钓鱼之力 一阶",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r030",
+      "name": "炙鱼烤虾贝",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 80,
+      "unlockLevel": 5,
+      "effect": "钓鱼之力 一阶",
+      "tags": [
+        "荤菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "rarity": "紫"
+        },
+        {
+          "name": "虾类",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r031",
+      "name": "海岸风情烤串",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 70,
+      "unlockLevel": 5,
+      "effect": "轻盈潜行 一阶",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "rarity": "紫"
+        },
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r032",
+      "name": "时蔬烧烤派对",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "宴客",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 100,
+      "unlockLevel": 8,
+      "effect": "快速翻土 二阶",
+      "tags": [
+        "素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "rarity": "紫"
+        },
+        {
+          "name": "番茄",
+          "rarity": "紫"
+        },
+        {
+          "name": "胡萝卜",
+          "rarity": "紫"
+        },
+        {
+          "name": "黄瓜",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r033",
+      "name": "露营方便烤鱼",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 90,
+      "unlockLevel": 0,
+      "effect": "钓鱼之力 二阶",
+      "tags": [
+        "荤菜",
+        "烧烤"
+      ],
+      "obtainSource": "萨飞里",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "紫"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r034",
+      "name": "珍稀什锦烧烤",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 50,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "烧烤"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "紫"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r035",
+      "name": "梦幻水果烤虾拼盘",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 140,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "虾类",
+          "rarity": "普通"
+        },
+        {
+          "name": "虾类",
+          "rarity": "紫"
+        },
+        {
+          "name": "水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r036",
+      "name": "梦幻奇迹蒜龙虾",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "招牌",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 140,
+      "unlockLevel": 7,
+      "effect": "轻盈潜行 三阶",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "rarity": "金"
+        },
+        {
+          "name": "大蒜",
+          "rarity": "紫"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r037",
+      "name": "梦幻蒜蓉海鲜咖",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 170,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "龙虾",
+          "rarity": "普通"
+        },
+        {
+          "name": "海鲜",
+          "rarity": "普通"
+        },
+        {
+          "name": "蟹类",
+          "rarity": "普通"
+        },
+        {
+          "name": "大蒜",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r038",
+      "name": "梦幻什锦烧烤",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 110,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "烧烤"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "金"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r039",
+      "name": "时鱼汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 1,
+      "effect": "",
+      "tags": [
+        "荤菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r040",
+      "name": "番茄龙虾汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 3,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        },
+        {
+          "name": "龙虾",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r041",
+      "name": "靓仔鱼虾汤",
+      "aliases": [
+        "靓仔虾鱼汤"
+      ],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "rarity": "普通"
+        },
+        {
+          "name": "虾类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r042",
+      "name": "菌菇鲜鱼羹",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r043",
+      "name": "菌菇汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 30,
+      "unlockLevel": 1,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r044",
+      "name": "海胆龙虾汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海胆",
+          "rarity": "普通"
+        },
+        {
+          "name": "龙虾",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r045",
+      "name": "肉饼蒸蛋",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 35,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "肉",
+          "rarity": "蓝"
+        },
+        {
+          "name": "蛋",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r046",
+      "name": "鲜笃鱼汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 6,
+      "effect": "钓鱼之力 一阶",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "紫"
+        },
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r047",
+      "name": "珍蟹腌笃鲜",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 6,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蟹类",
+          "rarity": "紫"
+        },
+        {
+          "name": "竹子",
+          "rarity": "普通"
+        },
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r048",
+      "name": "恰卡贝羹",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "辣椒",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r049",
+      "name": "无限卷心暖汤锅",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "卷心菜",
+          "rarity": "紫"
+        },
+        {
+          "name": "肉",
+          "rarity": "蓝"
+        },
+        {
+          "name": "大蒜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r050",
+      "name": "四时蔬果汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 50,
+      "unlockLevel": 4,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r051",
+      "name": "梦幻胡萝卜浓汤",
+      "aliases": [],
+      "category": "汤羹",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 170,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "汤羹"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "rarity": "普通"
+        },
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "胡萝卜",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r052",
+      "name": "莓果拌拌碗",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 50,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "火龙果",
+          "rarity": "普通"
+        },
+        {
+          "name": "蓝莓",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r053",
+      "name": "草莓奶蛋糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 50,
+      "unlockLevel": 6,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "草莓",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r054",
+      "name": "麦烘蛋糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 35,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蛋",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r055",
+      "name": "香米糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 50,
+      "unlockLevel": 5,
+      "effect": "快乐传递 一阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r056",
+      "name": "烤米布丁",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 35,
+      "unlockLevel": 4,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "牛奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r057",
+      "name": "果味爆米花",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 50,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "玉米",
+          "rarity": "普通"
+        },
+        {
+          "name": "红色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r058",
+      "name": "花香蜜瓜派",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 6,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "甜瓜",
+          "rarity": "紫"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "鲜花",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r059",
+      "name": "竹香苹果冰",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "云果",
+      "ingredients": [
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r060",
+      "name": "独角仙米面包",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "伊佐奇",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "rarity": "紫"
+        },
+        {
+          "name": "水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r061",
+      "name": "琉璃水果派",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "友邻秘制",
+      "ingredients": [
+        {
+          "name": "水果",
+          "rarity": "紫"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r062",
+      "name": "橙香桃包",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "蛮蛮",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "黄色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r063",
+      "name": "斑斓桃包",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "蛮蛮",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "绿色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r064",
+      "name": "蓝莓桃包",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "蛮蛮",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "蓝色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r065",
+      "name": "三色果米糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "宴客",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 100,
+      "unlockLevel": 8,
+      "effect": "大力播撒 二阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "rarity": "紫"
+        },
+        {
+          "name": "绿色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "红色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r066",
+      "name": "云朵小饼干",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 70,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "绵朵莉",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r067",
+      "name": "百果甜甜圈",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "缇卡",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r068",
+      "name": "红穗缀桃包",
+      "aliases": [
+        "红穗绛桃包"
+      ],
+      "category": "甜点",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "蛮蛮",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "红色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r069",
+      "name": "蓝莓厚乳松饼",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 70,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蓝莓",
+          "rarity": "紫"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r070",
+      "name": "蒜香流心奶面包",
+      "aliases": [
+        "蒜香流心奶黄包"
+      ],
+      "category": "甜点",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 50,
+      "unlockLevel": 7,
+      "effect": "快速翻土 二阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "大蒜",
+          "rarity": "紫"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r071",
+      "name": "梦幻草莓奶蛋糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 170,
+      "unlockLevel": 9,
+      "effect": "大力敲伐 三阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "草莓",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r072",
+      "name": "梦幻冲击土豆派",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 180,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "土豆",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r073",
+      "name": "梦幻流心菠萝挞",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 180,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蛋",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "菠萝",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r074",
+      "name": "梦幻流心火蛋糕",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 180,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "蛋",
+          "rarity": "普通"
+        },
+        {
+          "name": "火龙果",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r075",
+      "name": "梦幻星莓漫游派",
+      "aliases": [],
+      "category": "甜点",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 170,
+      "unlockLevel": 9,
+      "effect": "大力敲伐 三阶",
+      "tags": [
+        "甜点"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蓝莓",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r076",
+      "name": "和煦花果茶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 30,
+      "unlockLevel": 1,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类/鲜花",
+          "rarity": "普通"
+        },
+        {
+          "name": "鲜花",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r077",
+      "name": "馥郁瓜果茶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 30,
+      "unlockLevel": 1,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r078",
+      "name": "甜饼果茶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "秘制",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 35,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "格连",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r079",
+      "name": "绚烂果汁",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 30,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r080",
+      "name": "恬恬米果酿",
+      "aliases": [
+        "恬恬莓米酿"
+      ],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 35,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r081",
+      "name": "青蔬果汁",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 35,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r082",
+      "name": "禾夏米麦奶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 45,
+      "unlockLevel": 5,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r083",
+      "name": "禾夏果米酿",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 50,
+      "unlockLevel": 6,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "苹果",
+          "rarity": "普通"
+        },
+        {
+          "name": "李子",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r084",
+      "name": "甘蔬米酪",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 35,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r085",
+      "name": "多彩萃蔬汁",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 50,
+      "unlockLevel": 5,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "红色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "绿色蔬菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r086",
+      "name": "禾夏果一杯",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 40,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "苹果",
+          "rarity": "普通"
+        },
+        {
+          "name": "李子",
+          "rarity": "普通"
+        },
+        {
+          "name": "甜瓜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r087",
+      "name": "花果罐罐奶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 35,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "牛奶",
+          "rarity": "蓝"
+        },
+        {
+          "name": "水果类/鲜花",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r088",
+      "name": "烈火萝萝",
+      "aliases": [
+        "烈火菠萝"
+      ],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 35,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "菠萝",
+          "rarity": "普通"
+        },
+        {
+          "name": "胡萝卜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r089",
+      "name": "树果一号派对",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "宴客",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "芒果",
+          "rarity": "普通"
+        },
+        {
+          "name": "李子",
+          "rarity": "普通"
+        },
+        {
+          "name": "牛油果",
+          "rarity": "普通"
+        },
+        {
+          "name": "苹果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r090",
+      "name": "塔法果一杯",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 40,
+      "unlockLevel": 6,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "仙人掌果",
+          "rarity": "普通"
+        },
+        {
+          "name": "牛油果",
+          "rarity": "普通"
+        },
+        {
+          "name": "芒果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r091",
+      "name": "家常什锦饮",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "榨汁机",
+      "stamina": 30,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r092",
+      "name": "甜瓜珍色花茶",
+      "aliases": [
+        "馥郁瓜珍色花茶",
+        "甜瓜花茶"
+      ],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 6,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "甜瓜",
+          "rarity": "普通"
+        },
+        {
+          "name": "鲜花类",
+          "rarity": "紫"
+        },
+        {
+          "name": "甜瓜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r093",
+      "name": "漫香果麦奶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 60,
+      "unlockLevel": 5,
+      "effect": "快乐传递 一阶",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "紫"
+        },
+        {
+          "name": "小麦",
+          "rarity": "蓝"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r094",
+      "name": "绵绵麦奶",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 50,
+      "unlockLevel": 4,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "牛奶",
+          "rarity": "蓝"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r095",
+      "name": "珍蔬麦饮",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 70,
+      "unlockLevel": 5,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "紫"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r096",
+      "name": "潮汐优格",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 90,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "纳蕾娜",
+      "ingredients": [
+        {
+          "name": "水果",
+          "rarity": "紫"
+        },
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r097",
+      "name": "火龙果芒酪酪",
+      "aliases": [
+        "火龙果芒酪糊"
+      ],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "火龙果",
+          "rarity": "紫"
+        },
+        {
+          "name": "芒果",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r098",
+      "name": "莓莓花乳",
+      "aliases": [
+        "莓花乳"
+      ],
+      "category": "饮品",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "快乐传递 一阶",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "草莓",
+          "rarity": "紫"
+        },
+        {
+          "name": "鲜花类",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r099",
+      "name": "珍稀什锦饮",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "榨汁机",
+      "stamina": 50,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "紫"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r100",
+      "name": "梦幻百香溢满杯",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "榨汁机",
+      "stamina": 170,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蓝莓",
+          "rarity": "普通"
+        },
+        {
+          "name": "芒果",
+          "rarity": "普通"
+        },
+        {
+          "name": "苹果",
+          "rarity": "普通"
+        },
+        {
+          "name": "百香果",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r101",
+      "name": "梦幻甜瓜莓梦汁",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "榨汁机",
+      "stamina": 170,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "草莓",
+          "rarity": "普通"
+        },
+        {
+          "name": "蓝莓",
+          "rarity": "普通"
+        },
+        {
+          "name": "苹果",
+          "rarity": "普通"
+        },
+        {
+          "name": "甜瓜",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r102",
+      "name": "梦幻什锦饮",
+      "aliases": [],
+      "category": "饮品",
+      "tier": "简单",
+      "quality": "金",
+      "appliance": "榨汁机",
+      "stamina": 110,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "饮品"
+      ],
+      "obtainSource": "自由烹饪",
+      "ingredients": [
+        {
+          "name": "任意食材",
+          "rarity": "金"
+        },
+        {
+          "name": "任意食材",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r103",
+      "name": "番茄烤薯饼",
+      "aliases": [],
+      "category": "炸物",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 35,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "炸物"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "rarity": "普通"
+        },
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r104",
+      "name": "酥脆茄盒",
+      "aliases": [],
+      "category": "炸物",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 45,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炸物"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "茄子",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "蓝"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r105",
+      "name": "裹裹虾炸鱼",
+      "aliases": [
+        "裹裹虾鱼面"
+      ],
+      "category": "炸物",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 5,
+      "effect": "钓鱼之力 一阶",
+      "tags": [
+        "荤菜",
+        "炸物"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        },
+        {
+          "name": "虾类",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r106",
+      "name": "轰炸大菇肉",
+      "aliases": [],
+      "category": "炸物",
+      "tier": "秘制",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 90,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炸物"
+      ],
+      "obtainSource": "热贝尔",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "海鲜",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r107",
+      "name": "梦幻三仙过海鱼",
+      "aliases": [],
+      "category": "炸物",
+      "tier": "招牌",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 130,
+      "unlockLevel": 7,
+      "effect": "钓鱼之力 三阶",
+      "tags": [
+        "荤素菜",
+        "炸物"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "rarity": "金"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r108",
+      "name": "梦幻茄蛋丸子宴",
+      "aliases": [],
+      "category": "炸物",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 170,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "炸物"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "竹笋",
+          "rarity": "普通"
+        },
+        {
+          "name": "茄子",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r109",
+      "name": "谷物粥",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 2,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r110",
+      "name": "果蔬沙拉",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 7,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "黄色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "绿色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "红色水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r111",
+      "name": "乡野粥",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r112",
+      "name": "拾贝粥",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 45,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "贝类",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r113",
+      "name": "海鲜粥",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 45,
+      "unlockLevel": 2,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r114",
+      "name": "天然沙拉",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 35,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类/鲜花",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r115",
+      "name": "番茄炸鱼披萨",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 60,
+      "unlockLevel": 5,
+      "effect": "钓鱼之力 一阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        },
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r116",
+      "name": "鱼香焗饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 45,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r117",
+      "name": "田园蔬荟披萨",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": 60,
+      "unlockLevel": 6,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄瓜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r118",
+      "name": "暖暖阳汤面",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "蓝"
+        },
+        {
+          "name": "小麦",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r119",
+      "name": "年糕蔬菇面",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 8,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r120",
+      "name": "乡蔬小麦面",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "煮锅",
+      "stamina": 40,
+      "unlockLevel": 3,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "蓝"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r121",
+      "name": "握鱼大手卷",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 90,
+      "unlockLevel": 5,
+      "effect": "快速翻土 二阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鱼",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r122",
+      "name": "多果流彩捞饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 110,
+      "unlockLevel": 8,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "黄色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "绿色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "红色水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r123",
+      "name": "晶彩蒸鱼饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 90,
+      "unlockLevel": 5,
+      "effect": "钓鱼之力 二阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "淡水鱼",
+          "rarity": "紫"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r124",
+      "name": "外婆菜饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 110,
+      "unlockLevel": 8,
+      "effect": "快速翻土 三阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "胡萝卜",
+          "rarity": "普通"
+        },
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        },
+        {
+          "name": "卷心菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "谷物",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r125",
+      "name": "菠萝烩饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "快速翻土 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "菠萝",
+          "rarity": "紫"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r126",
+      "name": "茄茄擂辣饭",
+      "aliases": [
+        "茄茄擂椒饭"
+      ],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 6,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "茄子",
+          "rarity": "紫"
+        },
+        {
+          "name": "辣椒",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r127",
+      "name": "健康金玉沙拉",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 80,
+      "unlockLevel": 0,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "番茄",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄瓜",
+          "rarity": "紫"
+        },
+        {
+          "name": "卷心菜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r128",
+      "name": "莎莎酱辣卷饼",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 0,
+      "effect": "大力敲伐 一阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "辣椒",
+          "rarity": "紫"
+        },
+        {
+          "name": "肉",
+          "rarity": "蓝"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r129",
+      "name": "蔬山土豆泥",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "土豆",
+          "rarity": "紫"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r130",
+      "name": "美味海风披萨",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 110,
+      "unlockLevel": 7,
+      "effect": "快速翻土 二阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "海鲜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r131",
+      "name": "海烩焗饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 70,
+      "unlockLevel": 4,
+      "effect": "轻盈潜行 一阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鲜类",
+          "rarity": "紫"
+        },
+        {
+          "name": "谷物类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r132",
+      "name": "三色蔬焗饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "紫",
+      "appliance": "烤箱",
+      "stamina": 110,
+      "unlockLevel": 8,
+      "effect": "大力播撒 二阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "谷物",
+          "rarity": "紫"
+        },
+        {
+          "name": "绿色蔬菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "红色蔬菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄色蔬菜",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r133",
+      "name": "鱼蔬大拉面",
+      "aliases": [],
+      "category": "主食",
+      "tier": "招牌",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 90,
+      "unlockLevel": 5,
+      "effect": "快速翻土 二阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r134",
+      "name": "海鲜大铺面",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 70,
+      "unlockLevel": 3,
+      "effect": "轻盈潜行 一阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鲜类",
+          "rarity": "紫"
+        },
+        {
+          "name": "小麦",
+          "rarity": "蓝"
+        }
+      ]
+    },
+    {
+      "id": "r135",
+      "name": "沁凉水果面",
+      "aliases": [],
+      "category": "主食",
+      "tier": "简单",
+      "quality": "紫",
+      "appliance": "煮锅",
+      "stamina": 60,
+      "unlockLevel": 4,
+      "effect": "大力播撒 一阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "水果类",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        }
+      ]
+    },
+    {
+      "id": "r136",
+      "name": "梦幻鱼鲜寿司",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 180,
+      "unlockLevel": 8,
+      "effect": "钓鱼之力 三阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "鱼类",
+          "rarity": "金"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r137",
+      "name": "梦幻海胆丛林筵",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 150,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蔬菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "土豆",
+          "rarity": "普通"
+        },
+        {
+          "name": "海胆",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r138",
+      "name": "梦幻金玉满堂饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 170,
+      "unlockLevel": 9,
+      "effect": "快速翻土 三阶",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "蛋",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r139",
+      "name": "梦幻卷心仙卷卷",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 160,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "卷心菜",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r140",
+      "name": "梦幻炝爆辣鲜饭",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 190,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "海鲜",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "稻米",
+          "rarity": "普通"
+        },
+        {
+          "name": "辣椒",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r141",
+      "name": "梦幻全家福塔可",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 180,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "虾类",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        },
+        {
+          "name": "玉米",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r142",
+      "name": "梦幻舒身沙拉",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 180,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "辣椒",
+          "rarity": "普通"
+        },
+        {
+          "name": "虾类",
+          "rarity": "普通"
+        },
+        {
+          "name": "蛋",
+          "rarity": "普通"
+        },
+        {
+          "name": "黄瓜",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r143",
+      "name": "梦幻麦千层汉堡",
+      "aliases": [],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "烤箱",
+      "stamina": 170,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "荤素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "卷心菜",
+          "rarity": "普通"
+        },
+        {
+          "name": "蛋",
+          "rarity": "普通"
+        },
+        {
+          "name": "肉",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r144",
+      "name": "梦幻番茄汤汁面",
+      "aliases": [
+        "梦幻汤汁番茄面"
+      ],
+      "category": "主食",
+      "tier": "宴客",
+      "quality": "金",
+      "appliance": "煮锅",
+      "stamina": 190,
+      "unlockLevel": 9,
+      "effect": "快速翻土 三阶",
+      "tags": [
+        "素菜",
+        "主食"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "大蒜",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "番茄",
+          "rarity": "金"
+        }
+      ]
+    },
+    {
+      "id": "r145",
+      "name": "阳光菠菠蛋糕",
+      "aliases": [],
+      "category": "生日限定",
+      "tier": "生日限定",
+      "quality": "未知",
+      "appliance": "烤箱",
+      "stamina": -1,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点",
+        "生日限定"
+      ],
+      "obtainSource": "生日当天友邻赠送",
+      "ingredients": [
+        {
+          "name": "水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "菠萝",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r146",
+      "name": "鲜莓慕雪蛋糕",
+      "aliases": [],
+      "category": "生日限定",
+      "tier": "生日限定",
+      "quality": "未知",
+      "appliance": "烤箱",
+      "stamina": -1,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点",
+        "生日限定"
+      ],
+      "obtainSource": "生日当天友邻赠送",
+      "ingredients": [
+        {
+          "name": "水果",
+          "rarity": "普通"
+        },
+        {
+          "name": "草莓",
+          "rarity": "普通"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r147",
+      "name": "原香醇麦蛋糕",
+      "aliases": [],
+      "category": "生日限定",
+      "tier": "生日限定",
+      "quality": "未知",
+      "appliance": "烤箱",
+      "stamina": -1,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "甜点",
+        "生日限定"
+      ],
+      "obtainSource": "生日当天友邻赠送",
+      "ingredients": [
+        {
+          "name": "小麦",
+          "rarity": "紫"
+        },
+        {
+          "name": "小麦",
+          "rarity": "普通"
+        },
+        {
+          "name": "奶",
+          "rarity": "普通"
+        },
+        {
+          "name": "水果",
+          "rarity": "普通"
+        }
+      ]
+    },
+    {
+      "id": "r148",
+      "name": "奇迹盛宴大锅炖",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r149",
+      "name": "奇迹盛宴大烤串",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r150",
+      "name": "奇迹盛宴丰年饭",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r151",
+      "name": "奇迹盛宴极火炒",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r152",
+      "name": "奇迹盛宴甜点塔",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r153",
+      "name": "奇迹盛宴瓦罐汤",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r154",
+      "name": "奇迹盛宴炸串桶",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r155",
+      "name": "奇迹盛宴畅饮桶",
+      "aliases": [],
+      "category": "奇迹盛宴",
+      "tier": "奇迹盛宴",
+      "quality": "金",
+      "appliance": "无",
+      "stamina": 180,
+      "unlockLevel": 4,
+      "effect": "",
+      "tags": [
+        "奇迹盛宴"
+      ],
+      "obtainSource": "烹饪Lv.4起概率触发",
+      "ingredients": []
+    },
+    {
+      "id": "r156",
+      "name": "蘑菇果蔬烤串",
+      "aliases": [],
+      "category": "烧烤",
+      "tier": "简单",
+      "quality": "基础",
+      "appliance": "烤箱",
+      "stamina": -1,
+      "unlockLevel": 0,
+      "effect": "",
+      "tags": [
+        "烧烤"
+      ],
+      "obtainSource": "",
+      "ingredients": [
+        {
+          "name": "蘑菇",
+          "rarity": "普通"
+        },
+        {
+          "name": "蔬菜类",
+          "rarity": "普通"
+        }
+      ]
+    }
+  ]
+}
