@@ -1,6 +1,12 @@
 # 星谷小帮手 · Android
 
-星谷小帮手是一款使用 Kotlin 和 Jetpack Compose 开发的离线游戏资料工具，提供图鉴、菜谱、花卉、友邻及兑换码查询。图鉴和菜谱数据位于 `app/src/main/assets/data/`，最低支持 Android 8.0（API 26）。
+星谷小帮手是一款 Android 离线游戏资料工具，使用 Kotlin 和 Jetpack Compose 开发，支持 Android 8.0（API 26）及以上版本。
+
+## 功能
+
+- 按名称或分类检索图鉴，查看物品详情及同套装物品。
+- 按食材查找菜谱，查询花卉杂交组合和友邻喜好。
+- 按区服筛选和复制兑换码。使用标记、友邻收集进度和主题设置均保存在本机。
 
 ## 构建和测试
 
@@ -11,6 +17,12 @@
 ```
 
 调试 APK 输出到 `app/build/outputs/apk/debug/`。`./gradlew :app:assembleRelease` 生成未签名的发行 APK。
+
+## 项目结构
+
+- `app/src/main/java/com/cashmere/svt/` 包含 Compose 界面、查询模型和本机存储。
+- `app/src/main/assets/data/` 包含随包分发的图鉴和菜谱 JSON。
+- `app/src/test/` 包含数据读取、筛选、导航和外观设置的单元测试。
 
 ## 许可证
 
