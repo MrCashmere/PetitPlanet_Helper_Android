@@ -18,11 +18,11 @@ class GuidebookTest {
     }
     @Test fun bundledBytesMatchHarmony() {
         assertEquals("b222c1be92b25419a8e22037fcbc745ebae246959c9ba0ba621b18578f96269d",sha(File(assets,"planet-recipes.json").readBytes()))
-        assertEquals("bcc9a9630f7a365ea2a706ff1f09ce13f8bc863d0704292cec060e88bd56875e",sha(File(assets,"planet-catalog.json").readBytes()))
+        assertEquals("56f68b4aa0b2ca01098a8db0d3394f27ab49349953574d8f2d9dac10a676e3de",sha(File(assets,"planet-catalog.json").readBytes()))
     }
     @Test fun streamingReaderPreservesEveryRecordAndItsOrder() {
         assertEquals("2d5afc760801060cafd689380841c868fe7718ed11a244d25ecf1558dee7c910", digest(book.recipes.map { it.toString() }))
-        assertEquals("f468e79a446f079104cf3671fa60110c61be1c7036e01320f208c3818aa5abf8", digest(book.catalog.map { it.toString() }))
+        assertEquals("ced2a117ec854c2021d1a2851aa2d8a4c031a5d7f1371281f125a54e8b6eae9f", digest(book.catalog.map { it.toString() }))
     }
     @Test fun searchIndexesAreDeferredUntilFirstTextQueryThenReused() {
         val tags = mutableListOf<String>()
@@ -47,6 +47,15 @@ class GuidebookTest {
         assertEquals("1–2.5 m", item.size)
         assertEquals(listOf("true","3","A"), item.tags)
         assertEquals("N", item.name)
+    }
+    @Test fun optionalCatalogValuesDistinguishMissingFromZero() {
+        val item = readCatalog("""{"version":"1","items":[{"stamina":0,"sellPrice":-1,"collectionPoints":null,
+            "obtainSource":" 采摘 ","number":"","sourceId":30220}]}""".reader()).single()
+        val info = item.info.toMap()
+        assertEquals("采摘", info["获取途径"])
+        assertEquals("0", info["恢复力气"])
+        assertFalse("售价" in info || "收藏积分" in info || "编号" in info)
+        assertEquals("ID 30220｜采摘｜0力气", item.copyText)
     }
     @Test fun recipesAreUniqueAndSpecialOutcomesHaveNoFixedSlots() {
         assertEquals(164,book.recipes.size)
@@ -118,10 +127,72 @@ class GuidebookTest {
         assertEquals(listOf(Ingredient("牛奶","普通")),item.ingredients)
     }
     @Test fun catalogCountsScopeAndIds() {
-        assertEquals(2098,book.catalog.size); assertEquals(2098,book.catalog.distinctBy { it.id }.size)
-        assertEquals(1890,book.publicCount); assertEquals(1890,GuideFilter().catalog(book.catalog).size)
-        assertEquals(2098,GuideFilter(expanded=true).catalog(book.catalog).size)
+        assertEquals(2344,book.catalog.size); assertEquals(2344,book.catalog.distinctBy { it.id }.size)
+        assertEquals(2136,book.publicCount); assertEquals(2136,GuideFilter().catalog(book.catalog).size)
+        assertEquals(2344,GuideFilter(expanded=true).catalog(book.catalog).size)
         assertEquals(catalogGroups.drop(1).toSet(),book.catalog.map { it.group }.toSet())
+    }
+    @Test fun plantingCategoriesTagsAndRelatedItems() {
+        val filter = GuideFilter(group="种植")
+        val crops = filter.catalog(book.catalog)
+        assertEquals(246, crops.size)
+        assertEquals(mapOf("蔬菜" to 73, "水果" to 59, "谷物" to 27, "鲜花" to 87), crops.groupingBy { it.category }.eachCount())
+        assertEquals(14, filter.copy(category="蔬菜", tag="紫色蔬菜").catalog(book.catalog).size)
+        assertTrue(filter.copy(category="水果", tag="蓝色水果").catalog(book.catalog).any { it.name=="蓝莓" })
+        val rice = filter.copy(category="谷物", tag="稻米").catalog(book.catalog).single { it.name=="水稻" }
+        val related = book.related(rice, false, false)
+        assertEquals(8, related.size)
+        assertTrue(related.all { it.id!=rice.id && it.collection==rice.collection && it.group=="种植" })
+        assertFalse(rice.info.any { it.first=="恢复力气" })
+        assertEquals(5, filter.copy(category="水果", tag="树生水果").catalog(book.catalog).size)
+        assertTrue(filter.copy(category="鲜花", tag="杂交花").catalog(book.catalog).any { it.name=="黑绒百合" })
+    }
+    @Test fun collectionPointsCountEachPlantNumberOnceWithinItsAlbum() {
+        val numbered = GuideFilter(group="种植").catalog(book.catalog).filter { it.number.isNotEmpty() }
+        val slots = numbered.groupBy { (it.category=="鲜花") to it.number }
+        assertEquals(172, slots.size)
+        assertEquals(2310, slots.values.sumOf { rows -> rows.map { requireNotNull(it.collectionPoints) }.distinct().single() })
+    }
+    @Test fun crownVariantsShareCollectionNumberButKeepTheirOwnItemIds() {
+        val filter = GuideFilter(group="种植", category="蔬菜", quality="金品", keyword="番茄")
+        val dream = filter.copy(tag="梦幻果王").catalog(book.catalog).single()
+        val nebula = filter.copy(tag="焕彩果王").catalog(book.catalog).single { it.name=="紫霓果王番茄" }
+        assertEquals("梦幻果王番茄", dream.name)
+        assertEquals("005", dream.number)
+        assertEquals(dream.number, nebula.number)
+        assertNotEquals(dream.sourceId, nebula.sourceId)
+        assertEquals("30", dream.info.toMap()["收藏积分"])
+        assertEquals("540", nebula.info.toMap()["售价"])
+        assertTrue(book.related(dream, false, false).contains(nebula))
+    }
+    @Test fun cropSourceSearchDetailsAndCopy() {
+        val tomato = GuideFilter(group="种植", category="蔬菜", quality="蓝品", tag="红色蔬菜", keyword="番茄种子")
+            .catalog(book.catalog).single { it.sourceId=="30220" }
+        assertEquals("番茄", tomato.name)
+        assertEquals("002", tomato.number)
+        assertTrue(tomato.tags.containsAll(listOf("2天成熟", "收获3茬")))
+        assertTrue(globalHits(book, "格连商店购买", "图鉴").any { it.key==tomato.id })
+        val details = tomato.info.toMap()
+        assertEquals("10", details["收藏积分"])
+        assertEquals("番茄种子 · 格连商店购买", details["获取途径"])
+        assertEquals("15", details["恢复力气"])
+        assertEquals("24", details["售价"])
+        assertTrue(tomato.copyText.contains("编号 002｜ID 30220｜蓝品｜收藏积分 10｜番茄种子 · 格连商店购买｜15力气｜售价 24"))
+        assertFalse(book.catalog.first().info.any { it.first in listOf("收藏积分", "获取途径", "恢复力气", "售价") })
+    }
+    @Test fun harvestsWithoutCollectionNumbersKeepTheirItemIds() {
+        val gathered = GuideFilter(group="种植").catalog(book.catalog).filter { it.number.isEmpty() }
+        assertEquals(6, gathered.size)
+        for (item in gathered) {
+            assertTrue(item.sourceId.isNotEmpty())
+            assertEquals(item.sourceId, item.info.toMap()["ID"])
+            assertFalse(item.info.any { it.first=="编号" || it.first=="收藏积分" })
+            assertTrue(item.copyText.contains("ID ${item.sourceId}"))
+            assertFalse(item.copyText.contains("编号"))
+            assertFalse(item.copyText.contains("收藏积分"))
+        }
+        val unnumberedTask = book.catalog.single { it.scope=="任务生物" && it.sourceId.isEmpty() }
+        assertEquals("未标注", unnumberedTask.info.toMap()["编号"])
     }
     @Test fun catalogIndexesScientificEnglishIdsAndTags() {
         val first=book.catalog.first()
