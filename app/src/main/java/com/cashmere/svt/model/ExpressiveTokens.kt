@@ -68,6 +68,11 @@ data class ExpressiveTokens(
     val danger = pair("D94838","FFB8A9")
     val online = pair("1AAB6A","4CD995")
     val timedAmber = pair("D98A00","FFB74D")
+    fun giftSourceTone(source: String?): Pair<Int,Int> = when (source) {
+        "catalog" -> pair("5B44B8","D8CCFF") to catalogContainer
+        "recipe" -> pair("9A5518","FFD3A0") to warmContainer
+        else -> pair("2F6F51","BFE7CF") to meadowContainer
+    }
     fun rarity(label: String): Pair<Int,Int> {
         val colors = when (label) {
             "蓝","蓝品","优质" -> pair("17647D","9DDBED") to pair("2182A0","74CCE6")

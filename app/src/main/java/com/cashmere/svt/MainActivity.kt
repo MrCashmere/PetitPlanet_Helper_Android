@@ -35,24 +35,36 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced=false
         GuidebookRepository.preload(applicationContext)
         val store=ValleyStore(applicationContext)
+        val historyStore=NeighborGiftHistoryStore(applicationContext)
         setContent {
             val persisted by store.records.collectAsStateWithLifecycle(initialValue = null)
             val records = persisted ?: remember { Records() }
             val guides by GuidebookRepository.state.collectAsStateWithLifecycle()
+            val giftHistory by historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
             val scope=rememberCoroutineScope()
-            val actions=remember { Actions(store,scope) }
+            val actions=remember { Actions(store,historyStore,scope) }
             ValleyTheme(records.accent, preferencesLoaded = persisted != null) {
-                ValleyApp(guides, records, actions) { GuidebookRepository.preload(applicationContext) }
+                ValleyApp(guides, records, giftHistory, actions) { GuidebookRepository.preload(applicationContext) }
             }
         }
     }
 }
 
-class Actions(private val store: ValleyStore,private val scope: CoroutineScope) {
+class Actions(
+    private val store: ValleyStore,
+    private val historyStore: NeighborGiftHistoryStore,
+    private val scope: CoroutineScope
+) {
     fun accent(update: (Accent) -> Accent) { scope.launch { store.setAccent(update) } }
     fun mark(code: PlanetCode) { scope.launch { store.toggleCode(code) } }
     fun mark(person: PlanetNeighbor,item: String) { scope.launch { store.toggleGift(person,item) } }
     fun thickness(value: Thickness) { scope.launch { store.thickness(value) } }
+    suspend fun addGift(neighborId: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
+        historyStore.create(neighborId, sentOn, giftName, ref)
+    suspend fun editGift(id: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
+        historyStore.update(id, sentOn, giftName, ref)
+    suspend fun deleteGift(id: String): NeighborGiftRecord = historyStore.delete(id)
+    suspend fun restoreGift(snapshot: NeighborGiftRecord): NeighborGiftRecord = historyStore.restore(snapshot)
 }
 
 private data class Destination(val tab: Int = 0, val subpage: Page? = null, val lookup: String = "",
@@ -64,11 +76,18 @@ private data class Destination(val tab: Int = 0, val subpage: Page? = null, val 
 private fun <T> screenExit() = tween<T>(150, easing = CubicBezierEasing(0.3f, 0f, 1f, 1f))
 
 @Composable
-private fun ValleyApp(guides: GuidebookState, records: Records, actions: Actions, retry: () -> Unit) {
+private fun ValleyApp(
+    guides: GuidebookState,
+    records: Records,
+    giftHistory: GiftHistoryState,
+    actions: Actions,
+    retry: () -> Unit
+) {
     var destination by rememberSaveable { mutableStateOf(Destination()) }
     var visit by rememberSaveable { mutableLongStateOf(0L) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val holder = rememberSaveableStateHolder()
+    val neighborsUiState = rememberSaveable(saver = NeighborsUiStateSaver) { NeighborsUiState() }
     val open: (Page, String, String) -> Unit = { page, lookup, appliance ->
         visit++
         destination = Destination(destination.tab, page, lookup, appliance, visit)
@@ -119,7 +138,7 @@ private fun ValleyApp(guides: GuidebookState, records: Records, actions: Actions
                         Page.ABOUT -> AboutScreen(chrome, guides.book, guides.ready, records)
                         Page.CODES -> PlanetCodesPane(chrome, records.used, screen.lookup, actions)
                         Page.FLOWERS -> FlowersScreen(chrome, screen.lookup)
-                        Page.NEIGHBORS -> NeighborsScreen(chrome, screen.lookup, records, actions)
+                        Page.NEIGHBORS -> NeighborsScreen(chrome, screen.lookup, records, guides, giftHistory, actions, neighborsUiState)
                         Page.CATALOG, Page.RECIPES -> GuideScreen(chrome, guides, screen.appliance, screen.lookup, records.thickness, actions, retry)
                     }
                 }

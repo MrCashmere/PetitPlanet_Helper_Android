@@ -2,6 +2,7 @@
 
 package com.cashmere.svt.ui
 
+import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -13,21 +14,29 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.cashmere.svt.Actions
 import com.cashmere.svt.model.*
-import com.cashmere.svt.store.Records
+import com.cashmere.svt.store.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -145,68 +154,282 @@ private fun Parent(flower: PlanetFlower,color: String,lookup: (String) -> Unit) 
     } else Label(name)
 }
 
-@Composable
-fun NeighborsScreen(chrome: Chrome,initial: String,records: Records,actions: Actions) {
-    var region by rememberSaveable { mutableStateOf(ALL) }
-    var query by rememberSaveable { mutableStateOf(initial) }
-    var searching by rememberSaveable { mutableStateOf(false) }
-    val scope=rememberCoroutineScope()
-    fun top() { scope.launch { chrome.state.scrollToItem(0) } }
-    fun show(q: String) { region=ALL; query=q; searching=false; top() }
-    val rows=neighbors.filter { (region==ALL || it.region==region) && it.matches(query) }
-    ScreenFrame(chrome,TabOptions(listOf(ALL,"初始","禾夏","塔法","沐雪季"),region) { region=it; top() },
-        search={ searching=true },covered=searching,overlay={
-            SearchContainer(searching) { SearchOverlay("搜索友邻","姓名、礼物或词条",query,close={ searching=false },
-                results={ q,_ -> neighbors.filter { it.matches(q) }.map { Hit(Page.NEIGHBORS,it.name,it.name,it.region) } },
-                pick={ show(it.key) },apply=::show,reset={ region=ALL; query="" }) }
-        }) {
-        if (query.isNotEmpty()) item { Pill(query, icon = Symbol.Close) { query=""; top() } }
-        if (rows.isEmpty()) item { Label("没有匹配结果",14,palette.textSecondary.c) }
-        items(rows,key={ it.name }) { person ->
-            var expanded by rememberSaveable(person.name,query) { mutableStateOf(query.isNotBlank()) }
-            val marked=records.gifts[person.name].orEmpty()
-            SolidCard(animatedRow().fillMaxWidth(),padding=16,onClick={ expanded=!expanded }) {
-                Row(Modifier.fillMaxWidth().heightIn(min=48.dp),
-                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) { Label(person.name,20,weight=FontWeight.Bold); Label(person.region) }
-                    Label("已解锁 ${marked.size}/${person.markable.size}",14,palette.primary.c)
-                    val angle by animateFloatAsState(if (expanded) 180f else 0f, M3EMotion.fastSpatial(), label = "neighborChevron")
-                    M3Icon(Symbol.ExpandMore, palette.textSecondary.c, Modifier.size(24.dp).rotate(angle))
-                }
-                AnimatedVisibility(expanded,
-                    enter = expandVertically(M3EMotion.defaultSpatial()) + fadeIn(M3EMotion.defaultEffects()),
-                    exit = shrinkVertically(M3EMotion.defaultSpatial()) + fadeOut(M3EMotion.fastEffects())) {
-                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        HorizontalDivider(color=palette.outlineSoft.c)
-                        listOf("喜爱礼物" to person.gifts,"好感词条" to person.tags).forEach { (label,items) ->
-                            Label(label,15,weight=FontWeight.SemiBold)
-                            FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                items.forEach { item ->
-                                    val checked=item in marked
-                                    val radius by animateDpAsState(if (checked) 10.dp else 20.dp, M3EMotion.fastSpatial(), label = "giftShape")
-                                    val shape = RoundedCornerShape(radius.coerceAtLeast(0.dp))
-                                    val fill by animateColorAsState(if (checked) palette.primary.c else Color.Transparent, M3EMotion.fastEffects(), label = "giftFill")
-                                    val ink by animateColorAsState(if (checked) palette.onPrimary.c else palette.textPrimary.c, M3EMotion.fastEffects(), label = "giftInk")
-                                    val edge by animateColorAsState(if (checked) palette.primary.c else palette.textSecondary.c.copy(alpha=.5f), M3EMotion.fastEffects(), label = "giftEdge")
-                                    Box(Modifier.heightIn(min=48.dp).clip(shape).background(fill).border(1.dp, edge, shape)
-                                        .toggleable(value = checked, interactionSource = remember { MutableInteractionSource() },
-                                            indication = null, role = Role.Checkbox, onValueChange = { actions.mark(person,item) })
-                                        .padding(horizontal=11.dp),contentAlignment=Alignment.Center) {
-                                        Label(item,14,ink,
-                                            if (query.isNotBlank() && query in item) FontWeight.Bold else FontWeight.Medium)
-                                    }
-                                }
-                            }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            val danger = palette.pair("893B2E","FFB8A9").c
-                            M3Icon(Symbol.Block, danger, Modifier.size(16.dp))
-                            Label("反感 · 退回",14,danger,FontWeight.Bold)
-                        }
-                        Label(person.rejected.joinToString("、"),15,weight=if (query.isNotBlank() && person.rejected.any { query in it }) FontWeight.Bold else FontWeight.Normal)
+@Stable
+class NeighborsUiState(
+    val expandedByNeighbor: SnapshotStateMap<String,Boolean> = mutableStateMapOf(),
+    val segmentByNeighbor: SnapshotStateMap<String,String> = mutableStateMapOf()
+)
+
+internal val NeighborsUiStateSaver: Saver<NeighborsUiState,Any> = listSaver<NeighborsUiState,String>(
+    save = { state ->
+        buildList {
+            state.expandedByNeighbor.forEach { (id,expanded) -> add("E\u0001$id\u0001$expanded") }
+            state.segmentByNeighbor.forEach { (id,segment) -> add("S\u0001$id\u0001$segment") }
+        }
+    },
+    restore = { values ->
+        NeighborsUiState().apply {
+            values.forEach { entry ->
+                val parts=entry.split('\u0001',limit=3)
+                if (parts.size==3) {
+                    when (parts[0]) {
+                        "E" -> if (parts[2]=="true" || parts[2]=="false") expandedByNeighbor[parts[1]]=parts[2].toBoolean()
+                        "S" -> segmentByNeighbor[parts[1]]=parts[2]
                     }
                 }
             }
         }
+    }
+)
+
+@Composable
+fun NeighborsScreen(
+    chrome: Chrome,
+    initial: String,
+    records: Records,
+    guides: GuidebookState,
+    giftHistory: GiftHistoryState,
+    actions: Actions,
+    uiState: NeighborsUiState
+) {
+    var region by rememberSaveable { mutableStateOf(ALL) }
+    var query by rememberSaveable { mutableStateOf(initial) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var settledQuery by rememberSaveable { mutableStateOf("") }
+    val scope=rememberCoroutineScope()
+    val context=LocalContext.current
+    val haptic=LocalHapticFeedback.current
+    val snackbarHostState=remember { SnackbarHostState() }
+    val expandedByNeighbor=uiState.expandedByNeighbor
+    val segmentByNeighbor=uiState.segmentByNeighbor
+    var editor by remember { mutableStateOf<GiftEditorRequest?>(null) }
+    var editorSession by remember { mutableLongStateOf(0L) }
+    var deletingId by remember { mutableStateOf<String?>(null) }
+    var undoRecord by remember { mutableStateOf<NeighborGiftRecord?>(null) }
+    var undoGeneration by remember { mutableIntStateOf(0) }
+    var undoRestoring by remember { mutableStateOf(false) }
+    fun top() { scope.launch { chrome.state.scrollToItem(0) } }
+    fun show(q: String) { region=ALL; query=q; searching=false; top() }
+    val rows=neighbors.filter { (region==ALL || it.region==region) && it.matches(query) }
+    val historyByNeighbor: Map<String,List<NeighborGiftRecord>> = remember(giftHistory) {
+        if (giftHistory is GiftHistoryState.Ready) {
+            giftHistory.records.groupBy { it.neighborId }.mapValues { sortNeighborGiftRecords(it.value) }
+        } else emptyMap()
+    }
+    LaunchedEffect(query) {
+        if (query!=settledQuery) {
+            settledQuery=query
+            expandedByNeighbor.clear()
+            segmentByNeighbor.clear()
+        }
+    }
+    fun isExpanded(person: PlanetNeighbor): Boolean = expandedByNeighbor[person.id] ?: query.isNotBlank()
+    fun openEditor(person: PlanetNeighbor, record: NeighborGiftRecord?, selectable: Boolean) {
+        editorSession++
+        editor=GiftEditorRequest(editorSession,person,record,selectable)
+    }
+    fun offerUndo(snapshot: NeighborGiftRecord, message: String = "已删除") {
+        undoRecord=snapshot
+        val generation=++undoGeneration
+        scope.launch {
+            if (generation!=undoGeneration) return@launch
+            snackbarHostState.currentSnackbarData?.dismiss()
+            if (generation!=undoGeneration) return@launch
+            val result=snackbarHostState.showSnackbar(
+                message=message,actionLabel="撤销",withDismissAction=false,duration=SnackbarDuration.Indefinite
+            )
+            if (result==SnackbarResult.ActionPerformed && generation==undoGeneration) {
+                undoRestoring=true
+                try {
+                    actions.restoreGift(snapshot)
+                    if (generation==undoGeneration && undoRecord?.id==snapshot.id) undoRecord=null
+                } catch (cancel: CancellationException) {
+                    throw cancel
+                } catch (failure: Throwable) {
+                    if (generation==undoGeneration) offerUndo(snapshot,"撤销失败（${giftHistoryErrorMessage(failure)}）")
+                } finally {
+                    undoRestoring=false
+                }
+            }
+        }
+    }
+    fun deleteRecord(record: NeighborGiftRecord) {
+        if (deletingId!=null || undoRestoring) return
+        deletingId=record.id
+        scope.launch {
+            try {
+                val removed=actions.deleteGift(record.id)
+                deletingId=null
+                segmentByNeighbor[record.neighborId]="送礼记录"
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                offerUndo(removed)
+            } catch (cancel: CancellationException) {
+                deletingId=null
+                throw cancel
+            } catch (failure: Throwable) {
+                deletingId=null
+                Toast.makeText(context,"删除失败（${giftHistoryErrorMessage(failure)}）",Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        ScreenFrame(chrome,TabOptions(listOf(ALL,"初始","禾夏","塔法","沐雪季"),region) { region=it; top() },
+            search={ searching=true },covered=searching || editor!=null,rowSpacing=3.dp,overlay={
+                if (!searching && editor==null) {
+                    val preferred=rows.lastOrNull(::isExpanded) ?: rows.firstOrNull() ?: neighbors.first()
+                    Box(Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start=16.dp,bottom=16.dp)) {
+                        GiftExtendedFab { openEditor(preferred,null,true) }
+                    }
+                }
+                SearchContainer(searching) { SearchOverlay("搜索友邻","姓名、礼物或词条",query,close={ searching=false },
+                    results={ q,_ -> neighbors.filter { it.matches(q) }.map { Hit(Page.NEIGHBORS,it.name,it.name,it.region) } },
+                    pick={ show(it.key) },apply=::show,reset={ region=ALL; query="" }) }
+            }) {
+            if (query.isNotEmpty()) item {
+                Box(Modifier.padding(bottom=9.dp)) { Pill(query, icon = Symbol.Close) { query=""; top() } }
+            }
+            if (rows.isEmpty()) item { Label("没有匹配结果",14,palette.textSecondary.c) }
+            rows.forEach { person ->
+                val expanded=isExpanded(person)
+                val personHistory=historyByNeighbor[person.id].orEmpty()
+                val segment=segmentByNeighbor[person.id] ?: if (personHistory.isNotEmpty()) "送礼记录" else "喜好"
+                val connectedHistory=expanded && segment=="送礼记录" && giftHistory is GiftHistoryState.Ready
+                item(key="neighbor:${person.id}") {
+                    val marked=records.gifts[person.name].orEmpty()
+                    val interaction=remember { MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
+                    val pressScale by animateFloatAsState(if (pressed) .985f else 1f,
+                        M3EMotion.fastSpatial(),label="neighborCardPress")
+                    val angle by animateFloatAsState(if (expanded) 180f else 0f,
+                        M3EMotion.fastSpatial(),label="neighborChevron")
+                    SolidCard(animatedRow().fillMaxWidth().padding(bottom=if (connectedHistory) 0.dp else 9.dp),
+                        customShape=if (connectedHistory) NeighborGroupHeadShape else null,padding=16) {
+                        Row(Modifier.fillMaxWidth().heightIn(min=48.dp).graphicsLayer {
+                            scaleX=pressScale; scaleY=pressScale
+                        }.clip(RoundedCornerShape(12.dp))
+                            .clickable(interaction,null,role=Role.Button) {
+                                val next=!expanded
+                                expandedByNeighbor[person.id]=next
+                                if (next && segmentByNeighbor[person.id]==null) {
+                                    segmentByNeighbor[person.id]=if (personHistory.isNotEmpty()) "送礼记录" else "喜好"
+                                }
+                            },
+                            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f)) { Label(person.name,20,weight=FontWeight.Bold); Label(person.region) }
+                            Label("已解锁 ${marked.size}/${person.markable.size}",14,palette.primary.c)
+                            M3Icon(Symbol.ExpandMore,palette.textSecondary.c,Modifier.size(24.dp).rotate(angle))
+                        }
+                        if (expanded) {
+                            HorizontalDivider(color=palette.outlineSoft.c)
+                            GiftSegmentGroup(selected=segment) { segmentByNeighbor[person.id]=it }
+                            if (segment=="喜好") {
+                                NeighborPreferenceContent(person,marked,query,actions)
+                            } else {
+                                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                                    horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    if (giftHistory is GiftHistoryState.Ready) {
+                                        Label("共 ${personHistory.size} 条",12,palette.textSecondary.c,FontWeight.Medium)
+                                    } else {
+                                        GiftHistoryReadStatus(giftHistory)
+                                    }
+                                    Spacer(Modifier.weight(1f))
+                                    Pill("记礼物",size=12,ink=palette.onPrimaryContainer.c,fill=palette.primaryContainer.c) {
+                                        openEditor(person,null,false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (connectedHistory) {
+                    if (personHistory.isEmpty()) {
+                        item(key="gift-empty:${person.id}") {
+                            NeighborGiftEmptyCard(animatedRow().padding(bottom=9.dp))
+                        }
+                    } else {
+                        itemsIndexed(personHistory,key={ _,it -> "gift:${person.id}:${it.id}" }) { index,record ->
+                            val last=index==personHistory.lastIndex
+                            NeighborGiftRecordCard(
+                                record=record,
+                                deleting=deletingId==record.id,
+                                shape=if (last) NeighborGroupTailShape else NeighborGroupRowShape,
+                                modifier=animatedRow().padding(bottom=if (last) 9.dp else 0.dp),
+                                onEdit={ openEditor(person,record,false) },
+                                onDelete={ deleteRecord(record) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        SnackbarHost(snackbarHostState,Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            .padding(start=16.dp,end=16.dp,bottom=82.dp))
+        editor?.let { request ->
+            key(request.session) {
+                NeighborGiftEditorSheet(
+                    initialNeighbor=request.neighbor,
+                    initialRecord=request.record,
+                    selectableNeighbors=if (request.selectable) neighbors else null,
+                    guides=guides,
+                    actions=actions,
+                    onDismiss={ editor=null },
+                    onSaved={ saved ->
+                        expandedByNeighbor[saved.neighborId]=true
+                        segmentByNeighbor[saved.neighborId]="送礼记录"
+                        editor=null
+                    }
+                )
+            }
+        }
+    }
+}
+
+private data class GiftEditorRequest(
+    val session: Long,
+    val neighbor: PlanetNeighbor,
+    val record: NeighborGiftRecord?,
+    val selectable: Boolean
+)
+
+@Composable
+private fun NeighborPreferenceContent(
+    person: PlanetNeighbor,
+    marked: Set<String>,
+    query: String,
+    actions: Actions
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        listOf("喜爱礼物" to person.gifts,"好感词条" to person.tags).forEach { (label,items) ->
+            Label(label,15,weight=FontWeight.SemiBold)
+            FlowRow(itemVerticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                items.forEach { item ->
+                    val checked=item in marked
+                    val radius by animateDpAsState(if (checked) 10.dp else 20.dp,
+                        M3EMotion.fastSpatial(), label = "giftShape")
+                    val shape = RoundedCornerShape(radius.coerceAtLeast(0.dp))
+                    val fill by animateColorAsState(if (checked) palette.primary.c else Color.Transparent,
+                        M3EMotion.fastEffects(), label = "giftFill")
+                    val ink by animateColorAsState(if (checked) palette.onPrimary.c else palette.textPrimary.c,
+                        M3EMotion.fastEffects(), label = "giftInk")
+                    val edge by animateColorAsState(if (checked) palette.primary.c else palette.textSecondary.c.copy(alpha=.5f),
+                        M3EMotion.fastEffects(), label = "giftEdge")
+                    Box(Modifier.heightIn(min=48.dp).clip(shape).background(fill).border(1.dp, edge, shape)
+                        .toggleable(value = checked, interactionSource = remember { MutableInteractionSource() },
+                            indication = null, role = Role.Checkbox, onValueChange = { actions.mark(person,item) })
+                        .padding(horizontal=11.dp),contentAlignment=Alignment.Center) {
+                        Label(item,14,ink,
+                            if (query.isNotBlank() && query in item) FontWeight.Bold else FontWeight.Medium)
+                    }
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val danger = palette.pair("893B2E","FFB8A9").c
+            M3Icon(Symbol.Block, danger, Modifier.size(16.dp))
+            Label("反感 · 退回",14,danger,FontWeight.Bold)
+        }
+        Label(person.rejected.joinToString("、"),15,
+            weight=if (query.isNotBlank() && person.rejected.any { query in it }) FontWeight.Bold else FontWeight.Normal)
     }
 }

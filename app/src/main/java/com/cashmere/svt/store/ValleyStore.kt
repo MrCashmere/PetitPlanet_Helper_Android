@@ -6,7 +6,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.cashmere.svt.model.*
 import kotlinx.coroutines.flow.map
 
-private val Context.preferences by preferencesDataStore("star_valley")
+internal val Context.preferences by preferencesDataStore("star_valley")
 data class Records(val accent: Accent = Accent(), val used: Set<String> = emptySet(),
                    val gifts: Map<String, Set<String>> = emptyMap(), val thickness: Thickness = Thickness.THIN) {
     val marked get() = gifts.values.sumOf { it.size }

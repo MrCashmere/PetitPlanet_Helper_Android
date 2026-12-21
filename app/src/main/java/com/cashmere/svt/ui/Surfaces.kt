@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
@@ -67,8 +68,9 @@ fun Label(text: String, size: Int = 14, color: Color = palette.textPrimary.c,
 
 @Composable
 fun SolidCard(modifier: Modifier = Modifier, corners: Int = 14, padding: Int = 12,
-              onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = remember(corners) { RoundedCornerShape(corners.dp) }
+              onClick: (() -> Unit)? = null, customShape: Shape? = null,
+              content: @Composable ColumnScope.() -> Unit) {
+    val shape = customShape ?: remember(corners) { RoundedCornerShape(corners.dp) }
     val outline = palette.outlineSoft.c
     val surface = if (onClick == null) {
         modifier.clip(shape).border(1.dp, outline, shape)
@@ -97,7 +99,8 @@ fun SolidCard(modifier: Modifier = Modifier, corners: Int = 14, padding: Int = 1
 @Composable
 fun ExpressiveBentoCard(single: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit,
                         content: @Composable ColumnScope.() -> Unit) =
-    SolidCard(modifier,if (single) 28 else 26,if (single) 18 else 14,onClick,content)
+    SolidCard(modifier = modifier, corners = if (single) 28 else 26, padding = if (single) 18 else 14,
+        onClick = onClick, content = content)
 
 @Composable
 fun Pill(label: String, selected: Boolean = false, ink: Color = if (selected) palette.onPrimary.c else palette.textSecondary.c,

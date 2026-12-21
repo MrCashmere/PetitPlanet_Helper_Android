@@ -205,6 +205,10 @@ fun MaterialGlassDetailSheet(source: Backdrop,sheet: GlassSheetState,target: Gui
                     is CatalogItem -> {
                         DetailGroup {
                             entry.info.forEach { (name,value) -> InfoRow(name,value) }
+                            if (entry.description.isNotEmpty()) {
+                                Label("描述",13,palette.textSecondary.c)
+                                Label(entry.description,14)
+                            }
                             FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(5.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                 entry.tags.forEach { Pill(it) { tag(it) } }
                             }

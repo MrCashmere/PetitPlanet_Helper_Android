@@ -76,6 +76,7 @@ fun RoundAction(symbol: Symbol, name: String, modifier: Modifier = Modifier, onC
 @Composable
 fun ScreenFrame(chrome: Chrome,tabs: TabOptions?=null,inlineTabs: TabOptions?=null,
                 search: (() -> Unit)?=null,covered: Boolean=false, sheet: GlassSheetState? = null,
+                rowSpacing: Dp? = null,
                 overlay: @Composable BoxScope.(Backdrop) -> Unit = {},
                 rows: LazyListScope.() -> Unit) {
     val p=palette
@@ -118,7 +119,7 @@ fun ScreenFrame(chrome: Chrome,tabs: TabOptions?=null,inlineTabs: TabOptions?=nu
                 Box(Modifier.fillMaxSize().then(capture).then(insets), contentAlignment = Alignment.TopCenter) {
                     LazyColumn(Modifier.widthIn(max=1080.dp).fillMaxSize(),state=state,
                         contentPadding=PaddingValues(start=16.dp,end=16.dp,top=top.dp,bottom=navInset+96.dp),
-                        verticalArrangement=Arrangement.spacedBy(if (chrome.page in listOf(Page.HOME,Page.ME)) 14.dp else 10.dp)) {
+                        verticalArrangement=Arrangement.spacedBy(rowSpacing ?: if (chrome.page in listOf(Page.HOME,Page.ME)) 14.dp else 10.dp)) {
                         if (inlineTabs!=null) item(key="species") { Spacer(Modifier.height(44.dp)) }
                         rows()
                     }

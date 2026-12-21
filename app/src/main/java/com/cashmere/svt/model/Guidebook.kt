@@ -7,7 +7,7 @@ import java.io.Reader
 
 const val ALL = "全部"
 val appliances = listOf(ALL, "煮锅", "榨汁机", "烤箱")
-val catalogGroups = listOf(ALL, "昆虫", "鱼类", "种植", "家具", "服饰", "杂物")
+val catalogGroups = listOf(ALL, "昆虫", "鱼类", "种植", "采集", "家具", "服饰", "杂物")
 val categories = listOf("炒菜", "炖菜", "烧烤", "汤羹", "甜点", "饮品", "炸物", "主食", "生日限定", "奇迹盛宴", "神秘菜肴")
 val tiers = listOf("简单", "招牌", "宴客", "秘制", "生日限定", "奇迹盛宴")
 private val ingredientClass = Regex("(水果|海鲜|鲜花|谷物|蔬菜|鱼|虾|蟹)类")
@@ -77,16 +77,18 @@ data class Recipe(
     }
 }
 
-// 种植产物沿用同一份图鉴。部分采摘物只有物品 ID，部分变种共用收藏编号，跳转始终按 id。
+// 种植与采集资料沿用同一份图鉴。部分采摘物只有物品 ID，部分变种共用收藏编号，跳转始终按 id。
 data class CatalogItem(
     override val id: String, override val name: String, override val category: String,
     override val quality: String, override val tags: List<String>, val group: String,
     val scope: String, val nameEn: String, val scientificName: String, val collection: String,
     val number: String, val sourceId: String, val size: String, val sets: List<String>,
-    val collectionPoints: Int? = null, val obtainSource: String = "", val stamina: Int? = null, val sellPrice: Int? = null
+    val collectionPoints: Int? = null, val obtainSource: String = "", val stamina: Int? = null,
+    val sellPrice: Int? = null, val description: String = ""
 ) : GuideEntry {
     val searchText by lazy(LazyThreadSafetyMode.NONE) {
-        (listOf(name, nameEn, scientificName, group, category, collection, number, sourceId, quality, scope, obtainSource) + tags + sets)
+        (listOf(name, nameEn, scientificName, group, category, collection, number, sourceId, quality, scope, obtainSource,
+            description) + tags + sets)
         .joinToString(" ").lowercase()
     }
     override val meta get() = listOf(scope, group, category).filter(String::isNotBlank).joinToString(" · ")
@@ -96,9 +98,10 @@ data class CatalogItem(
         "尺寸" to size, "收藏积分" to collectionPoints?.toString().orEmpty(), "获取途径" to obtainSource,
         "恢复力气" to stamina?.toString().orEmpty(), "售价" to sellPrice?.toString().orEmpty(),
         "套装" to sets.joinToString("、")).filter { it.second.isNotEmpty() }
-    override val copyText get() = listOf(name, nameEn, scientificName, scope, group, category, collection,
+    override val copyText get() = listOf(name, nameEn, scientificName, scope, group, category,
+        collection.takeUnless { it == category }.orEmpty(),
         "编号 $number".takeIf { number.isNotEmpty() }.orEmpty(), "ID $sourceId".takeIf { sourceId.isNotEmpty() }.orEmpty(),
-        quality, size, collectionPoints?.let { "收藏积分 $it" }.orEmpty(), obtainSource,
+        quality, size, collectionPoints?.let { "收藏积分 $it" }.orEmpty(), obtainSource, description,
         stamina?.let { "${it}力气" }.orEmpty(), sellPrice?.let { "售价 $it" }.orEmpty(),
         sets.joinToString("、"), tags.joinToString("、")).filter(String::isNotEmpty).joinToString("｜")
 }
@@ -281,6 +284,7 @@ private fun JsonReader.catalogItem(): CatalogItem {
     var size = ""
     var collectionPoints: Int? = null
     var obtainSource = ""
+    var description = ""
     var stamina: Int? = null
     var sellPrice: Int? = null
     var tags = emptyList<String>()
@@ -299,6 +303,7 @@ private fun JsonReader.catalogItem(): CatalogItem {
         "sourceId" -> sourceId = text()
         "collectionPoints" -> collectionPoints = nonNegativeInt()
         "obtainSource" -> obtainSource = text()
+        "description" -> description = text()
         "stamina" -> stamina = nonNegativeInt()
         "sellPrice" -> sellPrice = nonNegativeInt()
         "sizeRange" -> size = sizeRange()
@@ -307,7 +312,7 @@ private fun JsonReader.catalogItem(): CatalogItem {
         else -> skipValue()
     } }
     return CatalogItem(id, name, category, quality, tags, group, scope, nameEn, scientificName, collection,
-        number, sourceId, size, sets, collectionPoints, obtainSource, stamina, sellPrice)
+        number, sourceId, size, sets, collectionPoints, obtainSource, stamina, sellPrice, description)
 }
 
 fun readCatalog(reader: Reader): List<CatalogItem> {

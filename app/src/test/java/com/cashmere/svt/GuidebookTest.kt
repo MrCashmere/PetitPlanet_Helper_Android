@@ -18,11 +18,11 @@ class GuidebookTest {
     }
     @Test fun bundledBytesMatchHarmony() {
         assertEquals("b222c1be92b25419a8e22037fcbc745ebae246959c9ba0ba621b18578f96269d",sha(File(assets,"planet-recipes.json").readBytes()))
-        assertEquals("56f68b4aa0b2ca01098a8db0d3394f27ab49349953574d8f2d9dac10a676e3de",sha(File(assets,"planet-catalog.json").readBytes()))
+        assertEquals("cf5a7f228ba61b7139fefc5729050fbbc1dc5aa103bb5667577a01176b652483",sha(File(assets,"planet-catalog.json").readBytes()))
     }
     @Test fun streamingReaderPreservesEveryRecordAndItsOrder() {
         assertEquals("2d5afc760801060cafd689380841c868fe7718ed11a244d25ecf1558dee7c910", digest(book.recipes.map { it.toString() }))
-        assertEquals("ced2a117ec854c2021d1a2851aa2d8a4c031a5d7f1371281f125a54e8b6eae9f", digest(book.catalog.map { it.toString() }))
+        assertEquals("e9f8ea3fff293ec6d09707de78c75ff24b224cba671ba19779262af0657e6d82", digest(book.catalog.map { it.toString() }))
     }
     @Test fun searchIndexesAreDeferredUntilFirstTextQueryThenReused() {
         val tags = mutableListOf<String>()
@@ -127,9 +127,9 @@ class GuidebookTest {
         assertEquals(listOf(Ingredient("牛奶","普通")),item.ingredients)
     }
     @Test fun catalogCountsScopeAndIds() {
-        assertEquals(2344,book.catalog.size); assertEquals(2344,book.catalog.distinctBy { it.id }.size)
-        assertEquals(2136,book.publicCount); assertEquals(2136,GuideFilter().catalog(book.catalog).size)
-        assertEquals(2344,GuideFilter(expanded=true).catalog(book.catalog).size)
+        assertEquals(2515,book.catalog.size); assertEquals(2515,book.catalog.distinctBy { it.id }.size)
+        assertEquals(2307,book.publicCount); assertEquals(2307,GuideFilter().catalog(book.catalog).size)
+        assertEquals(2515,GuideFilter(expanded=true).catalog(book.catalog).size)
         assertEquals(catalogGroups.drop(1).toSet(),book.catalog.map { it.group }.toSet())
     }
     @Test fun plantingCategoriesTagsAndRelatedItems() {
@@ -194,6 +194,29 @@ class GuidebookTest {
         val unnumberedTask = book.catalog.single { it.scope=="任务生物" && it.sourceId.isEmpty() }
         assertEquals("未标注", unnumberedTask.info.toMap()["编号"])
     }
+    @Test fun gatheringCategoriesBaseMaterialsAndSearchWork() {
+        val filter = GuideFilter(group="采集")
+        val rows = filter.catalog(book.catalog)
+        assertEquals(171, rows.size)
+        assertEquals(mapOf(
+            "木材" to 13, "木材、树木" to 1, "矿产" to 20, "海滩材料" to 3, "其他采集材料" to 4,
+            "野果与蘑菇" to 11, "野草" to 11, "灌木" to 30, "树木" to 78
+        ), rows.groupingBy { it.category }.eachCount())
+        assertEquals(21, filter.copy(tag="基础材料").catalog(book.catalog).size)
+        assertEquals(39, filter.copy(tag="万象收藏").catalog(book.catalog).size)
+        val coldPine = filter.copy(keyword="寒松木").catalog(book.catalog).single()
+        assertEquals("普通", coldPine.quality)
+        assertEquals("2", coldPine.info.toMap()["售价"])
+        assertEquals("砍伐迎客松可能获得", coldPine.info.toMap()["获取途径"])
+        assertTrue(coldPine.description.contains("木质金黄"))
+        assertTrue(coldPine.copyText.contains("采集｜木材｜ID 30115｜普通｜砍伐迎客松可能获得"))
+        assertEquals("银杏树苗", filter.copy(keyword="Gingko").catalog(book.catalog).single().name)
+        assertEquals("未知石料", filter.copy(keyword="热贝尔").catalog(book.catalog).single().name)
+        val ginkgoWood = book.catalog.single { it.id=="misc-30106" }
+        assertEquals("蓝品", ginkgoWood.quality)
+        assertEquals("5", ginkgoWood.info.toMap()["售价"])
+        assertTrue(ginkgoWood.description.isNotEmpty())
+    }
     @Test fun catalogIndexesScientificEnglishIdsAndTags() {
         val first=book.catalog.first()
         listOf("ChLaEnIuS","44053","步甲虫","陆生生物").forEach {
@@ -211,7 +234,7 @@ class GuidebookTest {
         assertEquals(8,group.size); assertTrue(group.all { it.id!=chair.id && it.collection==chair.collection && it.group==chair.group })
     }
     @Test fun catalogCopyIncludesBothIdsAndExactSize() {
-        assertEquals("步甲虫｜Chlaenius spoliatus｜公测｜昆虫｜四季虫歌·地面｜四季虫歌·地面｜编号 2｜ID 44053｜普通｜2–3.4 厘｜四季虫歌·地面、陆生生物",book.catalog.first().copyText)
+        assertEquals("步甲虫｜Chlaenius spoliatus｜公测｜昆虫｜四季虫歌·地面｜编号 2｜ID 44053｜普通｜2–3.4 厘｜四季虫歌·地面、陆生生物",book.catalog.first().copyText)
         assertFalse(book.catalog.last().copyText.contains("｜｜"))
     }
     @Test(expected=IllegalArgumentException::class) fun catalogRequiresVersion() { readCatalog("""{"items":[]}""".reader()) }
