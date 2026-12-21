@@ -3,6 +3,12 @@
 -keep,includedescriptorclasses class com.cashmere.svt.model.GuideFilter implements java.io.Serializable { *; }
 -keep enum com.cashmere.svt.model.Page { *; }
 
+# Keep JS bridge methods exposed to manual captcha pages.
+-keepattributes JavascriptInterface
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
 # Preferences DataStore's protobuf schema looks up generated message fields by name.
 -keepclassmembers class androidx.datastore.preferences.** extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
     <fields>;

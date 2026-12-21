@@ -39,6 +39,10 @@ class ValleyStore(private val context: Context) {
     suspend fun toggleCode(code: PlanetCode) {
         data.edit { p -> p[usedCodes] = p[usedCodes].orEmpty().toggle(code.code) }
     }
+    suspend fun markCodeUsed(code: String) {
+        if (code.isBlank()) return
+        data.edit { p -> p[usedCodes] = p[usedCodes].orEmpty() + code }
+    }
     suspend fun toggleGift(person: PlanetNeighbor, item: String) {
         if (item !in person.markable) return
         data.edit { p ->

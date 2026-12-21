@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.*
 import com.cashmere.svt.Actions
 import com.cashmere.svt.BuildConfig
+import com.cashmere.svt.miyoushe.AccountSnapshot
 import com.cashmere.svt.model.*
 import com.cashmere.svt.store.Records
 
@@ -40,7 +41,15 @@ private fun Swatch(name: String,hex: String,selected: Boolean,modifier: Modifier
 }
 
 @Composable
-fun ThemeSettingsPane(chrome: Chrome,accent: Accent,actions: Actions,about: () -> Unit) {
+fun ThemeSettingsPane(
+    chrome: Chrome,
+    accent: Accent,
+    account: AccountSnapshot,
+    actions: Actions,
+    openLogin: () -> Unit,
+    openRecord: () -> Unit,
+    about: () -> Unit
+) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var input by rememberSaveable { mutableStateOf("") }
     val sheet = rememberGlassSheetState()
@@ -65,6 +74,48 @@ fun ThemeSettingsPane(chrome: Chrome,accent: Accent,actions: Actions,about: () -
             LaunchedEffect(Unit) { focus.requestFocus() }
         }
     }) {
+        item {
+            ExpressiveBentoCard(false, Modifier.fillMaxWidth(), openLogin) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(palette.primaryContainer.c), contentAlignment = Alignment.Center) {
+                        M3Icon(Symbol.Person, palette.onPrimaryContainer.c, Modifier.size(22.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Label("米游社账号", 17, weight = FontWeight.Bold)
+                            Pill(
+                                if (account.loggedIn) "已登录" else "未登录",
+                                ink = if (account.loggedIn) palette.online.c else palette.textSecondary.c,
+                                fill = if (account.loggedIn) palette.online.c.copy(alpha = .15f) else palette.subtlePillFill.c,
+                                size = 10,
+                                bold = account.loggedIn
+                            )
+                        }
+                        val sub = if (account.loggedIn) {
+                            listOf(account.nickname.ifEmpty { "米游社用户" }, account.bbsUid.takeIf { it.isNotEmpty() }?.let { "UID $it" }.orEmpty())
+                                .filter { it.isNotEmpty() }.joinToString(" · ")
+                        } else "扫码、短信或 Cookie 登录以使用战绩与兑换"
+                        Label(sub, 13, palette.textSecondary.c)
+                    }
+                    M3Icon(Symbol.ChevronRight)
+                }
+            }
+        }
+        item {
+            ExpressiveBentoCard(false, Modifier.fillMaxWidth(), openRecord) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StarValleyEmblemCanvas(5, 44.dp)
+                    Column(Modifier.weight(1f)) {
+                        Label("星谷战绩", 17, weight = FontWeight.Bold)
+                        Label(
+                            if (account.loggedIn) "查看星球概览、友邻好感与万象收藏" else "登录后可同步星球数据",
+                            13, palette.textSecondary.c
+                        )
+                    }
+                    M3Icon(Symbol.ChevronRight)
+                }
+            }
+        }
         item { ThemePreview(accent) }
         item { SolidCard(Modifier.fillMaxWidth(),padding=14) {
             Label("预设主题色",17,weight=FontWeight.Bold)
@@ -107,10 +158,10 @@ fun ThemeSettingsPane(chrome: Chrome,accent: Accent,actions: Actions,about: () -
 }
 
 val disclaimer=listOf(
-    "本应用「星谷小帮手」为个人独立开发的纯离线辅助工具。",
+    "本应用「星谷小帮手」为个人独立开发的辅助工具，图鉴资料本机离线可用。",
+    "可选的米游社账号登录、战绩查询与礼包兑换仅在用户主动操作时发起。",
     "本应用与上海米哈游网络科技股份有限公司及其关联公司无任何关联。",
-    "本应用并非官方出品，未获得其授权、赞助或背书。",
-    "应用内所有离线资料仅供个人查阅整理，不代表任何官方立场。"
+    "本应用并非官方出品，未获得其授权、赞助或背书。"
 )
 
 @Composable
@@ -140,7 +191,7 @@ fun AboutScreen(chrome: Chrome,book: Guidebook,ready: Boolean,records: Records) 
         }
         item { SolidCard(Modifier.fillMaxWidth(),corners=24,padding=16) {
             InfoRow("应用名称","星谷小帮手"); InfoRow("包名",BuildConfig.APPLICATION_ID)
-            InfoRow("版本","${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"); InfoRow("运行方式","本机离线")
+            InfoRow("版本","${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"); InfoRow("运行方式","离线图鉴 · 可选账号查询")
             InfoRow("本机记录","友邻已解锁 ${records.marked}/$totalGifts · 兑换码已用 ${records.used.size}/${codes.size}")
         } }
         item { SolidCard(Modifier.fillMaxWidth(),corners=24,padding=16) {

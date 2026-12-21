@@ -3,6 +3,7 @@
 .vscode/
 *.iml
 local.properties
+api.local.properties
 .env
 .env.*
 .agents/

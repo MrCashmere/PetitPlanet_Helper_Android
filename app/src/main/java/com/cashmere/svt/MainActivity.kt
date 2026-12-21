@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cashmere.svt.miyoushe.*
 import com.cashmere.svt.model.*
 import com.cashmere.svt.store.*
 import com.cashmere.svt.ui.*
@@ -36,15 +37,25 @@ class MainActivity : ComponentActivity() {
         GuidebookRepository.preload(applicationContext)
         val store=ValleyStore(applicationContext)
         val historyStore=NeighborGiftHistoryStore(applicationContext)
+        val accountStore=AccountStore(applicationContext)
+        val http=MiyousheHttp(accountStore)
+        val authRepository=AuthRepository(accountStore,http)
+        val recordRepository=PlanetRecordRepository(accountStore,authRepository,http)
+        val cdkRepository=CdkRepository(accountStore,authRepository,http)
         setContent {
+            LaunchedEffect(accountStore) { accountStore.ensureReady() }
             val persisted by store.records.collectAsStateWithLifecycle(initialValue = null)
             val records = persisted ?: remember { Records() }
             val guides by GuidebookRepository.state.collectAsStateWithLifecycle()
             val giftHistory by historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
+            val accountSnapshot by accountStore.snapshot.collectAsStateWithLifecycle()
             val scope=rememberCoroutineScope()
             val actions=remember { Actions(store,historyStore,scope) }
             ValleyTheme(records.accent, preferencesLoaded = persisted != null) {
-                ValleyApp(guides, records, giftHistory, actions) { GuidebookRepository.preload(applicationContext) }
+                ValleyApp(
+                    guides, records, giftHistory, accountSnapshot,
+                    authRepository, recordRepository, cdkRepository, actions
+                ) { GuidebookRepository.preload(applicationContext) }
             }
         }
     }
@@ -57,6 +68,7 @@ class Actions(
 ) {
     fun accent(update: (Accent) -> Accent) { scope.launch { store.setAccent(update) } }
     fun mark(code: PlanetCode) { scope.launch { store.toggleCode(code) } }
+    fun markUsed(code: String) { scope.launch { store.markCodeUsed(code) } }
     fun mark(person: PlanetNeighbor,item: String) { scope.launch { store.toggleGift(person,item) } }
     fun thickness(value: Thickness) { scope.launch { store.thickness(value) } }
     suspend fun addGift(neighborId: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
@@ -80,6 +92,10 @@ private fun ValleyApp(
     guides: GuidebookState,
     records: Records,
     giftHistory: GiftHistoryState,
+    accountSnapshot: AccountSnapshot,
+    authRepository: AuthRepository,
+    recordRepository: PlanetRecordRepository,
+    cdkRepository: CdkRepository,
     actions: Actions,
     retry: () -> Unit
 ) {
@@ -133,13 +149,23 @@ private fun ValleyApp(
                 holder.SaveableStateProvider(screen.stateKey) {
                     val chrome = if (screen.subpage == null) homeChrome(screen) else Chrome(screen.page, rememberLazyListState(), back)
                     when (screen.page) {
-                        Page.HOME -> Dashboard(chrome, guides.book, guides.ready, records, open)
-                        Page.ME -> ThemeSettingsPane(chrome, records.accent, actions) { open(Page.ABOUT, "", ALL) }
+                        Page.HOME -> Dashboard(chrome, guides.book, guides.ready, records, accountSnapshot, open)
+                        Page.ME -> ThemeSettingsPane(
+                            chrome, records.accent, accountSnapshot, actions,
+                            openLogin = { open(Page.LOGIN, "", ALL) },
+                            openRecord = { open(Page.RECORD, "", ALL) },
+                            about = { open(Page.ABOUT, "", ALL) }
+                        )
                         Page.ABOUT -> AboutScreen(chrome, guides.book, guides.ready, records)
-                        Page.CODES -> PlanetCodesPane(chrome, records.used, screen.lookup, actions)
+                        Page.CODES -> PlanetCodesPane(
+                            chrome, records.used, screen.lookup, actions,
+                            accountSnapshot, authRepository, cdkRepository
+                        ) { open(Page.LOGIN, "", ALL) }
                         Page.FLOWERS -> FlowersScreen(chrome, screen.lookup)
                         Page.NEIGHBORS -> NeighborsScreen(chrome, screen.lookup, records, guides, giftHistory, actions, neighborsUiState)
                         Page.CATALOG, Page.RECIPES -> GuideScreen(chrome, guides, screen.appliance, screen.lookup, records.thickness, actions, retry)
+                        Page.LOGIN -> LoginScreen(chrome, accountSnapshot, authRepository) { open(Page.RECORD, "", ALL) }
+                        Page.RECORD -> RecordScreen(chrome, accountSnapshot, authRepository, recordRepository) { open(Page.LOGIN, "", ALL) }
                     }
                 }
             }

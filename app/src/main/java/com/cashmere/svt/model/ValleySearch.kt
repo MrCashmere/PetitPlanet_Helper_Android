@@ -3,7 +3,7 @@ package com.cashmere.svt.model
 enum class Page(val title: String,val domain: String) {
     HOME("星谷小帮手","谷地"), RECIPES("菜谱图鉴","菜谱"), FLOWERS("花卉 & 杂交","花卉"),
     NEIGHBORS("友邻喜好","友邻"), CODES("已知兑换码","兑换码"), CATALOG("星谷图鉴","图鉴"),
-    ME("我","我"), ABOUT("关于","关于")
+    ME("我","我"), ABOUT("关于","关于"), LOGIN("米游社账号","账号"), RECORD("星谷战绩","战绩")
 }
 data class Hit(val page: Page,val name: String,val key: String,val detail: String = "")
 

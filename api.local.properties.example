@@ -1,0 +1,37 @@
+# Copy to api.local.properties and fill in real values for local builds.
+# Do not commit api.local.properties.
+API_BBS_HOST=https://bbs-api.example.invalid
+API_TAKUMI_HOST=https://takumi-api.example.invalid
+API_RECORD_HOST=https://record-api.example.invalid
+API_PASSPORT_HOST=https://passport-api.example.invalid
+API_PLANET_CDK_HOST=https://cdk-api.example.invalid
+API_WEB_ORIGIN=https://www.example.invalid
+API_APP_ORIGIN=https://app.example.invalid
+API_WEBSTATIC_ORIGIN=https://webstatic.example.invalid
+API_PLANET_WEB_ORIGIN=https://planet.example.invalid
+API_PLANET_RECORD_H5=https://act.example.invalid/placeholder/record/index.html
+API_GEETEST_V3_SCRIPT=https://captcha.example.invalid/placeholder/v3.js
+API_GEETEST_V4_SCRIPT=https://captcha.example.invalid/placeholder/v4.js
+API_PATH_QR_CREATE=/placeholder/qr/create
+API_PATH_QR_QUERY=/placeholder/qr/query
+API_PATH_SMS_SEND=/placeholder/sms/send
+API_PATH_SMS_LOGIN=/placeholder/sms/login
+API_PATH_SESSION_EXCHANGE=/placeholder/session/exchange
+API_PATH_SESSION_LOGOUT=/placeholder/session/logout
+API_PATH_COOKIE_TOKEN=/placeholder/auth/cookie-token
+API_PATH_LTOKEN=/placeholder/auth/ltoken
+API_PATH_USER_PROFILE=/placeholder/user/profile
+API_PATH_BOUND_ROLES=/placeholder/binding/roles
+API_PATH_PLANET_INDEX=/placeholder/planet/index
+API_PATH_PLANET_BASIC=/placeholder/planet/basic
+API_PATH_PLANET_CDK=/placeholder/planet/cdk
+API_APP_ID=PLACEHOLDER_APP_ID
+API_APP_VERSION=0.0.0
+API_DS1_WEB_SALT=PLACEHOLDER_DS1_SALT
+API_DS2_SALT=PLACEHOLDER_DS2_SALT
+API_RSA_PUBLIC_KEY=PLACEHOLDER_RSA_PUBLIC_KEY
+API_PLANET_GAME_BIZ=PLACEHOLDER_GAME_BIZ
+API_RPC_PACKAGE=PLACEHOLDER_RPC_PACKAGE
+API_RPC_CHANNEL_APP=PLACEHOLDER_CHANNEL_APP
+API_RPC_CHANNEL_WEB=PLACEHOLDER_CHANNEL_WEB
+API_UA_APP_TAG=PLACEHOLDER_UA_TAG

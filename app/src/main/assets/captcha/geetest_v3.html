@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.4, maximum-scale=3.0, user-scalable=yes" />
+  <meta name="referrer" content="no-referrer" />
+  <title>安全验证</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #ffffff; }
+    body { font-family: sans-serif; -webkit-user-select: none; user-select: none; }
+    #hint { font-size: 13px; line-height: 1.6; color: #555555; padding: 10px 12px; }
+    #hint.err { color: #cc2222; }
+  </style>
+</head>
+<body>
+<div id="hint">正在加载验证组件…</div>
+<script>
+(function () {
+  var hint = document.getElementById('hint');
+  var started = false;
+  var finished = false;
+  var loadTimer = 0;
+
+  function clearTimers() {
+    clearTimeout(loadTimer);
+  }
+
+  function say(text, isError) {
+    hint.textContent = text;
+    hint.className = isError ? 'err' : '';
+  }
+
+  function report(raw) {
+    if (finished) { return; }
+    finished = true;
+    clearTimers();
+    try {
+      if (window.gtBridge && typeof window.gtBridge.onSuccess === 'function') {
+        window.gtBridge.onSuccess(raw);
+      } else {
+        say('验证结果回传通道不可用，请重试。', true);
+      }
+    } catch (e) {
+      say('回传结果失败：' + e, true);
+    }
+  }
+
+  function fail(reason) {
+    if (finished) { return; }
+    finished = true;
+    clearTimers();
+    try {
+      if (window.gtBridge && typeof window.gtBridge.onFailed === 'function') {
+        window.gtBridge.onFailed(String(reason));
+      }
+    } catch (e) {}
+  }
+
+  function initialize(gt, challenge, newCaptcha) {
+    if (finished) { return; }
+    if (typeof window.initGeetest !== 'function') {
+      say('验证组件加载失败，请检查网络后重试。', true);
+      fail('init_missing');
+      return;
+    }
+    say('请在下方完成滑块验证。');
+    try {
+      window.initGeetest(
+        {
+          gt: gt,
+          challenge: challenge,
+          new_captcha: newCaptcha,
+          https: true,
+          product: 'bind',
+          lang: 'zh-cn'
+        },
+        function (captcha) {
+          if (finished) { return; }
+          captcha.onReady(function () {
+            if (finished) { return; }
+            try { captcha.verify(); } catch (e) { fail('gt_error'); }
+          });
+          captcha.onSuccess(function () {
+            var result = (typeof captcha.getValidate === 'function' ? captcha.getValidate() : null) || {};
+            say('验证完成，正在提交…');
+            report(JSON.stringify(result));
+          });
+          captcha.onError(function (err) {
+            var detail = (typeof err === 'string') ? err : JSON.stringify(err);
+            say('验证出错：' + detail, true);
+            fail('gt_error');
+          });
+          captcha.onClose(function () {
+            fail('gt_closed');
+          });
+        }
+      );
+    } catch (e) {
+      say('验证组件初始化失败：' + e, true);
+      fail('gt_init_threw');
+    }
+  }
+
+  window.startGt = function (scriptUrl, gt, challenge, newCaptcha) {
+    if (started || finished) { return; }
+    started = true;
+    if (!scriptUrl) {
+      say('尚未配置验证组件地址。', true);
+      fail('script_url_missing');
+      return;
+    }
+    if (typeof window.initGeetest === 'function') {
+      initialize(gt, challenge, newCaptcha);
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = scriptUrl;
+    script.async = true;
+    script.onload = function () {
+      if (finished) { return; }
+      clearTimeout(loadTimer);
+      initialize(gt, challenge, newCaptcha);
+    };
+    script.onerror = function () {
+      if (finished) { return; }
+      say('验证组件下载失败，请检查网络后重试。', true);
+      fail('gt_script_error');
+    };
+    loadTimer = setTimeout(function () {
+      if (finished) { return; }
+      say('验证组件加载超时，请重试。', true);
+      fail('gt_script_timeout');
+      script.remove();
+    }, 15000);
+    document.head.appendChild(script);
+  };
+
+  window.addEventListener('pagehide', function () {
+    finished = true;
+    clearTimers();
+  });
+})();
+</script>
+</body>
+</html>
