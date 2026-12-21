@@ -66,12 +66,16 @@ fun GuideScreen(chrome: Chrome,guides: GuidebookState,appliance: String,initialI
             SearchContainer(searching) { SearchOverlay(if (catalog) "搜索图鉴" else "搜索菜谱",if (catalog) "名称、分类、属性或编号" else "菜名、食材、特效或风味",
                 filter.keyword,suggestions=if (catalog) listOf("分类" to catalogGroups.drop(1)) else recipeSuggestions,
                 close={ searching=false },results={ q,_ ->
-                    if (q.isBlank()) emptyList() else results(filter.copy(keyword=q,ingredient="")).map { Hit(chrome.page,it.name,it.id,it.category) }
+                    if (q.isBlank()) emptyList() else {
+                        val matches = if (q == filter.keyword && filter.ingredient.isEmpty()) rows
+                            else results(filter.copy(keyword=q,ingredient=""))
+                        matches.map { Hit(chrome.page,it.name,it.id,it.category) }
+                    }
                 },pick={ searching=false; selected=it.key },apply={ searching=false; update(filter.copy(keyword=it,ingredient="")) },
-                reset={ update(GuideFilter()) },onQueryChange={ update(filter.copy(keyword=it,ingredient="")) },
-                renderHit={ hit ->
+                reset={ update(GuideFilter()) },debounce=true,onQueryChange={ update(filter.copy(keyword=it,ingredient="")) },
+                renderHit={ hit, current ->
                     byId[hit.key]?.let { entry ->
-                        GuideCard(entry,{ searching=false; selected=entry.id },::lookupTag)
+                        GuideCard(entry,{ if (current) { searching=false; selected=entry.id } },{ if (current) lookupTag(it) })
                     }
                 }) }
             MaterialGlassDetailSheet(source,sheet,detail,book,filter.expanded,material,actions,
@@ -93,10 +97,20 @@ fun GuideScreen(chrome: Chrome,guides: GuidebookState,appliance: String,initialI
         } }
         item { ChipStrip {
             val activeQuality=if (catalog) filter.quality else filter.recipeQuality
-            listOf("全部品质","普通","蓝品","紫品","金品","奇迹").forEach { Pill(it,activeQuality==it) { update(filter.copy(quality=it)) } }
+            listOf("全部品质","普通","蓝品","紫品","金品","奇迹").forEach {
+                Pill(it,activeQuality==it) {
+                    update(
+                        if (!catalog && it == "奇迹") filter.copy(quality = it, tier = "全部档位")
+                        else filter.copy(quality = it)
+                    )
+                }
+            }
             Pill(if (catalog) "仅看套装" else "仅看特效",filter.special) { update(filter.copy(special=!filter.special)) }
         } }
-        if (!catalog) item { Choices(listOf("全部档位")+tiers,filter.tier) { update(filter.copy(tier=it)) } }
+        if (!catalog) item { Choices(listOf("全部档位")+tiers,filter.tier) {
+            val nextQuality = if (filter.recipeQuality == "奇迹" && it != "全部档位" && it != "奇迹盛宴") "全部品质" else filter.quality
+            update(filter.copy(quality = nextQuality, tier = it))
+        } }
         item {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 Label("共 ${rows.size} 条",13,palette.textSecondary.c)

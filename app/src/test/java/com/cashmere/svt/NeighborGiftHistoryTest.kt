@@ -1,6 +1,11 @@
 package com.cashmere.svt
 
+import androidx.compose.runtime.saveable.SaverScope
 import com.cashmere.svt.model.*
+import com.cashmere.svt.ui.GiftCatalogRefSaver
+import com.cashmere.svt.ui.GiftEditorRequest
+import com.cashmere.svt.ui.GiftEditorRequestSaver
+import com.cashmere.svt.ui.NeighborGiftRecordSaver
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.function.ThrowingRunnable
@@ -371,5 +376,28 @@ class NeighborGiftHistoryTest {
         ).search("重复名称")
         assertEquals(listOf("catalog:other", "catalog:same"), deduplicated.map { it.key })
         assertEquals("重复名称", deduplicated.first { it.id == "same" }.name)
+    }
+
+    @Test
+    fun giftEditorAndUndoSaversRoundTripAcrossRecreation() {
+        val scope = SaverScope { true }
+        val ref = GiftCatalogRef("catalog", "plant-30161")
+        assertEquals(ref, GiftCatalogRefSaver.restore(requireNotNull(with(GiftCatalogRefSaver) { scope.save(ref) })))
+        assertNull(GiftCatalogRefSaver.restore(requireNotNull(with(GiftCatalogRefSaver) { scope.save(null) })))
+
+        val bamboo = record("rec-bamboo", sentOn = "2026-12-20", createdAtMs = 42L, neighborId = "duojielang", giftName = "竹子苗", catalogRef = ref)
+        val handWritten = record("rec-hand", sentOn = "2026-12-21", createdAtMs = 99L, neighborId = "yunguo", giftName = "手填礼物", catalogRef = null)
+        assertEquals(bamboo, NeighborGiftRecordSaver.restore(requireNotNull(with(NeighborGiftRecordSaver) { scope.save(bamboo) })))
+        assertEquals(handWritten, NeighborGiftRecordSaver.restore(requireNotNull(with(NeighborGiftRecordSaver) { scope.save(handWritten) })))
+        assertNull(NeighborGiftRecordSaver.restore(requireNotNull(with(NeighborGiftRecordSaver) { scope.save(null) })))
+
+        val yunguo = neighbors.first { it.id == "yunguo" }
+        val duojielang = neighbors.first { it.id == "duojielang" }
+        val createReq = GiftEditorRequest(session = 1L, neighbor = yunguo, record = null, selectable = true)
+        val editReq = GiftEditorRequest(session = 2L, neighbor = duojielang, record = bamboo, selectable = false)
+        assertEquals(createReq, GiftEditorRequestSaver.restore(requireNotNull(with(GiftEditorRequestSaver) { scope.save(createReq) })))
+        assertEquals(editReq, GiftEditorRequestSaver.restore(requireNotNull(with(GiftEditorRequestSaver) { scope.save(editReq) })))
+        assertNull(GiftEditorRequestSaver.restore(requireNotNull(with(GiftEditorRequestSaver) { scope.save(null) })))
+        assertNull(GiftEditorRequestSaver.restore(listOf(3L, "missing_neighbor", false, "", "", "", "", -1L, "", "")))
     }
 }

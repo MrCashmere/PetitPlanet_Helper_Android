@@ -33,10 +33,14 @@ object GuidebookRepository {
                 val book = coroutineScope {
                     val recipes = async(Dispatchers.IO) {
                         assets.open("data/planet-recipes.json").bufferedReader().use(::readRecipes)
-                            .also { require(it.isNotEmpty()) }
+                            .also { rows ->
+                                require(rows.isNotEmpty())
+                                rows.forEach { it.searchText }
+                            }
                     }
                     val catalog = async(Dispatchers.IO) {
                         assets.open("data/planet-catalog.json").bufferedReader().use(::readCatalog)
+                            .also { rows -> rows.forEach { it.searchText } }
                     }
                     Guidebook(recipes.await(), catalog.await())
                 }

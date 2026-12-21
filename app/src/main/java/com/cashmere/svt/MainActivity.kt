@@ -1,5 +1,6 @@
 package com.cashmere.svt
 
+import android.app.Application
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +20,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cashmere.svt.miyoushe.*
 import com.cashmere.svt.model.*
@@ -26,7 +29,33 @@ import com.cashmere.svt.store.*
 import com.cashmere.svt.ui.*
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+
+internal class ValleyViewModel(application: Application) : AndroidViewModel(application) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val store = ValleyStore(application)
+    val historyStore = NeighborGiftHistoryStore(application)
+    val accountStore = AccountStore(application)
+    val http = MiyousheHttp(accountStore)
+    val authRepository = AuthRepository(accountStore, http)
+    val recordRepository = PlanetRecordRepository(accountStore, authRepository, http)
+    val cdkRepository = CdkRepository(accountStore, authRepository, http)
+    val actions = Actions(store, historyStore, scope)
+    val cdkSession = CdkRedeemSession(
+        scope = scope,
+        redeemCode = cdkRepository::redeem,
+        bundledCodes = codes.map { it.code }.toSet(),
+        onMarkUsed = actions::markUsed
+    )
+
+    override fun onCleared() {
+        cdkSession.clear()
+        scope.cancel()
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,26 +64,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(transparent,transparent)
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced=false
         GuidebookRepository.preload(applicationContext)
-        val store=ValleyStore(applicationContext)
-        val historyStore=NeighborGiftHistoryStore(applicationContext)
-        val accountStore=AccountStore(applicationContext)
-        val http=MiyousheHttp(accountStore)
-        val authRepository=AuthRepository(accountStore,http)
-        val recordRepository=PlanetRecordRepository(accountStore,authRepository,http)
-        val cdkRepository=CdkRepository(accountStore,authRepository,http)
+        val vm = ViewModelProvider(
+            this,
+            ViewModelProvider.AndroidViewModelFactory.getInstance(application)
+        )[ValleyViewModel::class.java]
         setContent {
-            LaunchedEffect(accountStore) { accountStore.ensureReady() }
-            val persisted by store.records.collectAsStateWithLifecycle(initialValue = null)
+            LaunchedEffect(vm.accountStore) { vm.accountStore.ensureReady() }
+            val persisted by vm.store.records.collectAsStateWithLifecycle(initialValue = null)
             val records = persisted ?: remember { Records() }
             val guides by GuidebookRepository.state.collectAsStateWithLifecycle()
-            val giftHistory by historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
-            val accountSnapshot by accountStore.snapshot.collectAsStateWithLifecycle()
-            val scope=rememberCoroutineScope()
-            val actions=remember { Actions(store,historyStore,scope) }
+            val giftHistory by vm.historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
+            val accountSnapshot by vm.accountStore.snapshot.collectAsStateWithLifecycle()
             ValleyTheme(records.accent, preferencesLoaded = persisted != null) {
                 ValleyApp(
                     guides, records, giftHistory, accountSnapshot,
-                    authRepository, recordRepository, cdkRepository, actions
+                    vm.authRepository, vm.recordRepository, vm.cdkSession, vm.actions
                 ) { GuidebookRepository.preload(applicationContext) }
             }
         }
@@ -66,11 +90,11 @@ class Actions(
     private val historyStore: NeighborGiftHistoryStore,
     private val scope: CoroutineScope
 ) {
-    fun accent(update: (Accent) -> Accent) { scope.launch { store.setAccent(update) } }
-    fun mark(code: PlanetCode) { scope.launch { store.toggleCode(code) } }
-    fun markUsed(code: String) { scope.launch { store.markCodeUsed(code) } }
-    fun mark(person: PlanetNeighbor,item: String) { scope.launch { store.toggleGift(person,item) } }
-    fun thickness(value: Thickness) { scope.launch { store.thickness(value) } }
+    fun accent(update: (Accent) -> Accent) { scope.launch { runCatching { store.setAccent(update) } } }
+    fun mark(code: PlanetCode) { scope.launch { runCatching { store.toggleCode(code) } } }
+    fun markUsed(code: String) { scope.launch { runCatching { store.markCodeUsed(code) } } }
+    fun mark(person: PlanetNeighbor,item: String) { scope.launch { runCatching { store.toggleGift(person,item) } } }
+    fun thickness(value: Thickness) { scope.launch { runCatching { store.thickness(value) } } }
     suspend fun addGift(neighborId: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
         historyStore.create(neighborId, sentOn, giftName, ref)
     suspend fun editGift(id: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
@@ -95,7 +119,7 @@ private fun ValleyApp(
     accountSnapshot: AccountSnapshot,
     authRepository: AuthRepository,
     recordRepository: PlanetRecordRepository,
-    cdkRepository: CdkRepository,
+    cdkSession: CdkRedeemSession,
     actions: Actions,
     retry: () -> Unit
 ) {
@@ -112,6 +136,11 @@ private fun ValleyApp(
     val back: () -> Unit = {
         holder.removeState(destination.stateKey)
         destination = Destination(destination.tab)
+    }
+    LaunchedEffect(destination.page) {
+        if (destination.page != Page.CODES) {
+            cdkSession.onPaneDisposed(changingConfigurations = false)
+        }
     }
     BackHandler(destination.subpage != null && !searching, onBack = back)
     val homeStates = listOf(rememberLazyListState(), rememberLazyListState(), rememberLazyListState())
@@ -159,7 +188,7 @@ private fun ValleyApp(
                         Page.ABOUT -> AboutScreen(chrome, guides.book, guides.ready, records)
                         Page.CODES -> PlanetCodesPane(
                             chrome, records.used, screen.lookup, actions,
-                            accountSnapshot, authRepository, cdkRepository
+                            accountSnapshot, authRepository, cdkSession
                         ) { open(Page.LOGIN, "", ALL) }
                         Page.FLOWERS -> FlowersScreen(chrome, screen.lookup)
                         Page.NEIGHBORS -> NeighborsScreen(chrome, screen.lookup, records, guides, giftHistory, actions, neighborsUiState)
@@ -172,7 +201,7 @@ private fun ValleyApp(
         }
         if (destination.subpage == null && !searching && dockVisible) PrimaryNavigation(homeSource, homeChrome(destination))
         SearchContainer(searching) {
-            SearchOverlay("搜索谷地", "搜索谷地", domains = listOf(ALL, "菜谱", "图鉴", "花卉", "友邻", "兑换码"),
+            SearchOverlay("搜索谷地", "搜索谷地", debounce = true, domains = listOf(ALL, "菜谱", "图鉴", "花卉", "友邻", "兑换码"),
                 close = { searching = false }, results = { query, domain -> globalHits(guides.book, query, domain) },
                 pick = { open(it.page, it.key, ALL) })
         }

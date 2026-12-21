@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.sp
 import com.cashmere.svt.miyoushe.*
 import com.cashmere.svt.model.mixColor
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -41,10 +43,10 @@ fun RecordScreen(
         mutableStateOf(authRepository.cachedRoles(ExternalApiConfig.planetGameBiz).orEmpty())
     }
     var selectedRoleId by remember(snapshot.activeKey) { mutableStateOf("") }
-    var overview by remember(snapshot.activeKey) { mutableStateOf<PlanetRecordOverview?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf("") }
-    var refreshNonce by remember { mutableIntStateOf(0) }
+    var loadedOverview by remember(snapshot.activeKey) { mutableStateOf<PlanetRecordOverview?>(null) }
+    var loading by remember(snapshot.activeKey, selectedRoleId) { mutableStateOf(false) }
+    var errorMessage by remember(snapshot.activeKey, selectedRoleId) { mutableStateOf("") }
+    var refreshNonce by remember(snapshot.activeKey, selectedRoleId) { mutableIntStateOf(0) }
 
     val activeRole = remember(roles, selectedRoleId) {
         roles.firstOrNull { "${it.region}:${it.roleId}" == selectedRoleId }
@@ -53,10 +55,12 @@ fun RecordScreen(
     }
     val activeRoleKey = activeRole?.let { "${it.region}:${it.roleId}" }.orEmpty()
 
+    val overview = loadedOverview?.takeIf { it.belongsTo(activeRole) }
+
     LaunchedEffect(snapshot.loggedIn, snapshot.activeKey, selectedRoleId, refreshNonce) {
         if (!snapshot.loggedIn) {
             roles = emptyList()
-            overview = null
+            loadedOverview = null
             errorMessage = ""
             return@LaunchedEffect
         }
@@ -65,17 +69,21 @@ fun RecordScreen(
         val force = refreshNonce > 0
         try {
             val loadedRoles = authRepository.loadBoundRoles(ExternalApiConfig.planetGameBiz, force = force)
+            coroutineContext.ensureActive()
             roles = loadedRoles
             val target = loadedRoles.firstOrNull { "${it.region}:${it.roleId}" == selectedRoleId }
                 ?: loadedRoles.firstOrNull { it.isChosen }
                 ?: loadedRoles.firstOrNull()
-            overview = if (target == null) null else recordRepository.loadOverview(target, forceRefresh = force)
+            val result = target?.let { recordRepository.loadOverview(it, forceRefresh = force) }
+            coroutineContext.ensureActive()
+            loadedOverview = result
         } catch (err: CancellationException) {
             throw err
         } catch (err: Throwable) {
+            coroutineContext.ensureActive()
             errorMessage = err.toMiyousheException().userText
         } finally {
-            loading = false
+            if (coroutineContext.isActive) loading = false
         }
     }
 
@@ -161,6 +169,7 @@ fun RecordScreen(
                         roles.forEach { role ->
                             val key = "${role.region}:${role.roleId}"
                             Pill(role.nickname.ifEmpty { role.roleId }, selected = key == activeRoleKey, size = 12) {
+                                if (key != activeRoleKey) loadedOverview = null
                                 selectedRoleId = key
                             }
                         }

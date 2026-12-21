@@ -20,6 +20,26 @@ class GuidebookTest {
         assertEquals("b222c1be92b25419a8e22037fcbc745ebae246959c9ba0ba621b18578f96269d",sha(File(assets,"planet-recipes.json").readBytes()))
         assertEquals("e1808c7fafffe59a0511f41febc93e7de2137b3e9f3af732c99e85a19b6c0bf8",sha(File(assets,"planet-catalog.json").readBytes()))
     }
+    @Test fun craftabilityMatchesRecipePresenceInAllSearchPaths() {
+        for (expanded in listOf(false, true)) {
+            val furniture = GuideFilter(group = "家具", expanded = expanded).catalog(book.catalog)
+            for (word in listOf("可制作", "不可制作")) {
+                val expected = furniture.filter { it.recipe.isNotEmpty() == (word == "可制作") }
+                val filter = GuideFilter(keyword = " $word ", expanded = expanded)
+                assertEquals(expected, filter.catalog(book.catalog))
+                assertEquals(expected.filter { it.sets.isNotEmpty() }, filter.copy(special = true).catalog(book.catalog))
+                if (expanded) assertEquals(expected.map { it.id }, globalHits(book, word, "图鉴").map { it.key })
+            }
+        }
+    }
+    @Test fun miracleChipMatchesBanquetRecipesAndKeepsCatalogQualityIndependent() {
+        val filter = GuideFilter(quality = "奇迹")
+        val banquets = book.recipes.filter { it.tier == "奇迹盛宴" }
+        assertEquals(8, banquets.size)
+        assertEquals(banquets, filter.recipes(book.recipes))
+        assertEquals(banquets.filter { it.category == "炖菜" }, filter.copy(category = "炖菜").recipes(book.recipes))
+        assertEquals(book.catalog.filter { it.quality == "奇迹" }, filter.copy(expanded = true).catalog(book.catalog))
+    }
     @Test fun streamingReaderPreservesEveryRecordAndItsOrder() {
         assertEquals("2d5afc760801060cafd689380841c868fe7718ed11a244d25ecf1558dee7c910", digest(book.recipes.map { it.toString() }))
         assertEquals("6d43e9ad1d4bf68fb47bd4d836b929118eb4d6ad672107f97abfb6916667ddf1", digest(book.catalog.map { it.toString() }))

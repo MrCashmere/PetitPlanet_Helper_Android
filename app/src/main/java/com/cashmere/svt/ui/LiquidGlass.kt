@@ -316,12 +316,18 @@ private fun LiquidTabs(source: Backdrop, labels: List<String>, selected: Int, do
             }
             if (pressure > .002f) {
                 val lensWidth = (lens.width * lens.sx).coerceIn(0f, viewport)
-                val scrollOffset = with(displayDensity) { scroll.value.toDp().value }
-                val left = (lens.center - scrollOffset - lensWidth / 2).coerceIn(-6f, viewport - lensWidth + 6f)
+                val lensCenterPx = with(displayDensity) { lens.center.dp.toPx() }
+                val lensWidthPx = with(displayDensity) { lensWidth.dp.toPx() }
+                val minLeftPx = with(displayDensity) { (-6f).dp.toPx() }
+                val maxLeftPx = with(displayDensity) { (viewport - lensWidth + 6f).dp.toPx() }
                 val dropletTint = Color.White.copy(alpha = if (p.dark) 0.08f else 0.10f)
                 Box(
                     Modifier.align(Alignment.CenterStart)
-                        .offset(x = left.dp)
+                        .offset {
+                            val leftPx = (lensCenterPx - scroll.value - lensWidthPx / 2f)
+                                .coerceIn(minLeftPx, maxLeftPx)
+                            IntOffset(leftPx.roundToInt(), 0)
+                        }
                         .width(lensWidth.dp).requiredHeight((h - 8.dp) * lens.sy)
                         .alpha((progress * 2.4f).coerceIn(0f, 1f))
                         .valleyGlass(

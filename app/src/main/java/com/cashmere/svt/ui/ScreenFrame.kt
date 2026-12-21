@@ -26,6 +26,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.input.pointer.pointerInput
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.*
 import com.cashmere.svt.model.*
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 data class Chrome(val page: Page,val state: LazyListState,val back: (() -> Unit)? = null,
@@ -128,8 +130,18 @@ fun ScreenFrame(chrome: Chrome,tabs: TabOptions?=null,inlineTabs: TabOptions?=nu
             if (inlineTabs != null || tabs != null || search != null) Box(Modifier.fillMaxSize().then(insets),
                 contentAlignment = Alignment.TopCenter) {
                 if (inlineTabs!=null) {
-                    val y=state.layoutInfo.visibleItemsInfo.firstOrNull { it.key=="species" }?.offset
-                    if (y!=null) Box(Modifier.widthIn(max=1080.dp).fillMaxWidth().offset(y=top.dp+with(density) { y.toDp() })
+                    val inlineTabsVisible by remember(state) {
+                        derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key=="species" } }
+                    }
+                    val topPx=with(density) { top.dp.roundToPx() }
+                    if (inlineTabsVisible) Box(Modifier.widthIn(max=1080.dp).fillMaxWidth()
+                        .layout { measurable, constraints ->
+                            val placeable=measurable.measure(constraints)
+                            layout(placeable.width, placeable.height) {
+                                val itemY=state.layoutInfo.visibleItemsInfo.firstOrNull { it.key=="species" }?.offset
+                                if (itemY!=null) placeable.placeRelative(0, topPx+itemY)
+                            }
+                        }
                         .padding(horizontal=16.dp)) {
                         LiquidTopTabs(source,inlineTabs.options,inlineTabs.selected,inlineTabs.choose,Modifier.fillMaxWidth())
                     }
@@ -170,18 +182,37 @@ fun ScreenFrame(chrome: Chrome,tabs: TabOptions?=null,inlineTabs: TabOptions?=nu
 fun SearchOverlay(title: String,hint: String,initial: String="",domains: List<String> = emptyList(),
                   suggestions: List<Pair<String,List<String>>> = emptyList(),close: () -> Unit,
                   results: (String,String) -> List<Hit>,pick: (Hit) -> Unit,apply: ((String) -> Unit)?=null,
-                  reset: () -> Unit = {},onQueryChange: (String) -> Unit = {},
-                  renderHit: (@Composable (Hit) -> Unit)? = null) {
+                  reset: () -> Unit = {},debounce: Boolean = false,onQueryChange: (String) -> Unit = {},
+                  renderHit: (@Composable (Hit, Boolean) -> Unit)? = null) {
     var query by rememberSaveable { mutableStateOf(initial) }
     var domain by rememberSaveable { mutableStateOf(ALL) }
-    fun edit(value: String) { query=value; onQueryChange(value) }
-    val matches=remember(query,domain,results) { results(query,domain) }
+    var settled by rememberSaveable { mutableStateOf(initial) }
+    val currentChange by rememberUpdatedState(onQueryChange)
+    fun commit(value: String) {
+        settled=value
+        currentChange(value)
+    }
+    fun edit(value: String) {
+        query=value
+        if (!debounce || value.isBlank()) commit(value)
+    }
+    LaunchedEffect(query) {
+        if (query != settled) {
+            delay(120)
+            if (query != settled) commit(query)
+        }
+    }
+    val matches=remember(settled,domain,results) { results(settled,domain) }
     val keyboard=LocalSoftwareKeyboardController.current
     val focus=remember { FocusRequester() }
     val p=palette
     val source=rememberLayerBackdrop { drawRect(p.pageBackground.c); drawContent() }
-    val finish={ keyboard?.hide(); close() }
-    val submit={ keyboard?.hide(); apply?.invoke(query); Unit }
+    val finish={ keyboard?.hide(); if (query != settled) commit(query); close() }
+    val submit={
+        keyboard?.hide()
+        if (apply != null) { settled=query; apply(query) }
+        else if (query != settled) commit(query)
+    }
     BackHandler(onBack=finish)
     Box(Modifier.fillMaxSize().background(p.pageBackground.c)
         .statusBarsPadding().navigationBarsPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
@@ -194,7 +225,7 @@ fun SearchOverlay(title: String,hint: String,initial: String="",domains: List<St
             }
             if (domains.isNotEmpty()) Choices(domains,domain) { domain=it }
             val list=rememberLazyListState()
-            LaunchedEffect(query,domain) { list.scrollToItem(0) }
+            LaunchedEffect(settled,domain) { list.scrollToItem(0) }
             LazyColumn(state=list,contentPadding=PaddingValues(bottom=82.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 if (query.isBlank()) suggestions.forEach { (label,words) -> item {
                     Label(label,15,weight=FontWeight.SemiBold)
@@ -203,7 +234,8 @@ fun SearchOverlay(title: String,hint: String,initial: String="",domains: List<St
                 if (query.isNotBlank() && matches.isEmpty()) item { Label("没有匹配结果",14,p.textSecondary.c) }
                 items(matches,key={ it.page.name+":"+it.key }) { hit ->
                     Box(animatedRow().fillMaxWidth()) {
-                        if (renderHit != null) renderHit(hit) else SolidCard(Modifier.fillMaxWidth(), onClick = { keyboard?.hide(); pick(hit) }) {
+                        if (renderHit != null) renderHit(hit, query == settled)
+                        else SolidCard(Modifier.fillMaxWidth(), onClick = { if (query == settled) { keyboard?.hide(); pick(hit) } }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Label(hit.name,16,modifier=Modifier.weight(1f))
                                 Label(listOf(hit.detail,hit.page.domain).filter(String::isNotEmpty).joinToString(" · "),12,p.textSecondary.c)

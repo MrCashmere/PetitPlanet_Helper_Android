@@ -9,8 +9,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cashmere.svt.model.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 import java.util.UUID
@@ -24,20 +27,22 @@ sealed interface GiftHistoryState {
 class NeighborGiftHistoryStore(private val context: Context) {
     private val historyKey = stringPreferencesKey("neighbor_gift_history_v1")
 
-    val state: Flow<GiftHistoryState> = context.preferences.data.map { preferences ->
-        val raw = preferences[historyKey]
-        try {
-            GiftHistoryState.Ready(
-                sortNeighborGiftRecords(
-                    parseNeighborGiftDocument(raw).records.map(::cloneNeighborGiftRecord)
+    val state: Flow<GiftHistoryState> = context.preferences.data
+        .map { preferences -> preferences[historyKey] }
+        .distinctUntilChanged()
+        .map { raw ->
+            try {
+                GiftHistoryState.Ready(
+                    sortNeighborGiftRecords(parseNeighborGiftDocument(raw).records)
                 )
-            )
-        } catch (error: GiftHistoryException) {
-            GiftHistoryState.Failed(error.message ?: "数据已损坏")
-        } catch (_: RuntimeException) {
-            GiftHistoryState.Failed("数据格式无效")
+            } catch (error: GiftHistoryException) {
+                GiftHistoryState.Failed(error.message ?: "数据已损坏")
+            } catch (_: RuntimeException) {
+                GiftHistoryState.Failed("数据格式无效")
+            }
         }
-    }.catch { emit(GiftHistoryState.Failed("读取失败")) }
+        .catch { emit(GiftHistoryState.Failed("读取失败")) }
+        .flowOn(Dispatchers.Default)
 
     private suspend fun commit(
         change: (NeighborGiftDocument) -> NeighborGiftMutation

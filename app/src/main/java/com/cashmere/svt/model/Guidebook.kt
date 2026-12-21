@@ -11,13 +11,15 @@ val catalogGroups = listOf(ALL, "昆虫", "鱼类", "种植", "采集", "家具"
 val categories = listOf("炒菜", "炖菜", "烧烤", "汤羹", "甜点", "饮品", "炸物", "主食", "生日限定", "奇迹盛宴", "神秘菜肴")
 val tiers = listOf("简单", "招牌", "宴客", "秘制", "生日限定", "奇迹盛宴")
 private val ingredientClass = Regex("(水果|海鲜|鲜花|谷物|蔬菜|鱼|虾|蟹)类")
+private val whitespaceRegex = Regex("\\s+")
 private fun ingredientKey(s: String) = s.trim().lowercase().replace(ingredientClass, "$1").replace("牛奶", "奶")
 private fun String.recipeQuery() = replace("大力播撒", "大力播洒").replace("秘方", "秘制")
+internal data class PreparedRecipeWord(val text: String, val ingredientKey: String)
 
 // 每个元素占一个投料槽，重复槽保留。斜杠分隔同一槽内任选一种的食材，共用该槽的品质要求。
 data class Ingredient(val name: String, val rarity: String) {
-    val choices by lazy(LazyThreadSafetyMode.NONE) { name.split('/') }
-    val keys by lazy(LazyThreadSafetyMode.NONE) { choices.map(::ingredientKey) }
+    val choices: List<String> = name.split('/')
+    val keys: List<String> = choices.map(::ingredientKey)
     fun label(choice: String) = if (rarity == "普通") choice else "$choice($rarity)"
     val formula get() = if (choices.size == 1) label(name)
         else choices.joinToString("或", "（", "）", transform = ::label)
@@ -41,7 +43,7 @@ data class Recipe(
     val effectLimit: String = "", val cookingSeconds: Int = 0, val seasoning: String = "",
     val flavor: String = "", val sellPrice: Int = 0, val neighbor: String = ""
 ) : GuideEntry {
-    private val fields by lazy(LazyThreadSafetyMode.NONE) {
+    internal val searchText by lazy {
         buildList {
             addAll(listOf(name, effect, category, tier, appliance, obtainSource, neighbor, flavor, seasoning, quality + "品"))
             addAll(aliases)
@@ -52,15 +54,19 @@ data class Recipe(
                 add(slot.name)
                 if (slot.rarity != "普通") slot.choices.forEach { add(slot.rarity + "色" + it) }
             }
-        }
+        }.joinToString("\n").lowercase()
     }
-    private val ingredientKeys by lazy(LazyThreadSafetyMode.NONE) { ingredients.flatMap { it.keys }.toSet() }
-    fun uses(name: String) = ingredientKey(name) in ingredientKeys
+    private val ingredientKeys by lazy { ingredients.flatMap { it.keys }.toSet() }
+    internal fun usesKey(key: String) = key in ingredientKeys
+    fun uses(name: String) = usesKey(ingredientKey(name))
     fun sharesSlot(slot: Ingredient) = slot.keys.any { it in ingredientKeys }
-    fun matches(words: List<String>) = words.all { word ->
-        val query = word.recipeQuery()
-        fields.any { it.contains(query, true) } || uses(query)
+    internal fun matchesPrepared(words: List<PreparedRecipeWord>) = words.all { word ->
+        word.text in searchText || word.ingredientKey in ingredientKeys
     }
+    fun matches(words: List<String>) = matchesPrepared(words.map { word ->
+        val query = word.recipeQuery()
+        PreparedRecipeWord(query.lowercase(), ingredientKey(query))
+    })
     val birthday get() = "生日限定" in tags
     val tierLabel get() = if (tier == "秘制" && neighbor.isNotEmpty()) "秘制·$neighbor" else tier
     val sourceLabel get() = if (neighbor.isEmpty()) obtainSource else "$neighbor · $obtainSource"
@@ -93,7 +99,7 @@ data class CatalogItem(
     val recipe: List<CraftIngredient> = emptyList(),
     val craftStation: String = "", val recipeCard: String = "", val recipeCardSource: String = ""
 ) : GuideEntry {
-    val searchText by lazy(LazyThreadSafetyMode.NONE) {
+    val searchText by lazy {
         (listOf(name, nameEn, scientificName, group, category, collection, number, sourceId, quality, scope, obtainSource,
             description, footprint, availability, activity, neighbor, codexStatus, craftStation, recipeCard,
             recipeCardSource) +
@@ -107,6 +113,12 @@ data class CatalogItem(
             recipe.joinToString("、") { "${it.name} ×${it.qty}" }
         group == "家具" -> "不可制作"
         else -> ""
+    }
+    fun matchesSearchTerm(term: String): Boolean = when (term) {
+        "" -> true
+        "可制作" -> group == "家具" && recipe.isNotEmpty()
+        "不可制作" -> group == "家具" && recipe.isEmpty()
+        else -> term in searchText
     }
     val info get() = buildList {
         fun addIf(label: String, value: String) { if (value.isNotEmpty()) add(label to value) }
@@ -173,14 +185,24 @@ data class GuideFilter(
     val recipeQuality get() = if (quality == "基础") "蓝品" else quality
 
     fun recipes(rows: List<Recipe>): List<Recipe> {
-        val words = keyword.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+        val trimmed = keyword.trim()
+        val words = if (trimmed.isEmpty()) emptyList() else trimmed.split(whitespaceRegex).mapNotNull { word ->
+            if (word.isEmpty()) null else {
+                val query = word.recipeQuery()
+                PreparedRecipeWord(query.lowercase(), ingredientKey(query))
+            }
+        }
+        val targetIngredientKey = if (ingredient.isEmpty()) "" else ingredientKey(ingredient)
         val grade = recipeQuality.removeSuffix("品")
+        val miracleTier = grade == "奇迹"
         return rows.filter {
             (group == ALL || it.appliance == group) &&
                 (category == ALL || it.category == category || (category == "生日限定" && it.birthday)) &&
-                (quality == "全部品质" || grade == it.quality) &&
+                (quality == "全部品质" || if (miracleTier) it.tier == "奇迹盛宴" else grade == it.quality) &&
                 (tier == "全部档位" || tier == it.tier || (tier == "生日限定" && it.birthday)) &&
-                (!special || it.effect.isNotEmpty()) && (ingredient.isEmpty() || it.uses(ingredient)) && it.matches(words)
+                (!special || it.effect.isNotEmpty()) &&
+                (targetIngredientKey.isEmpty() || it.usesKey(targetIngredientKey)) &&
+                (words.isEmpty() || it.matchesPrepared(words))
         }
     }
     fun catalog(rows: List<CatalogItem>): List<CatalogItem> {
@@ -188,7 +210,7 @@ data class GuideFilter(
         return rows.filter {
             (expanded || it.scope == "公测") && (group == ALL || it.group == group) &&
                 (category == ALL || it.category == category) && (quality == "全部品质" || it.quality == quality) &&
-                (!special || it.sets.isNotEmpty()) && (tag.isEmpty() || tag in it.tags) && (term.isEmpty() || term in it.searchText)
+                (!special || it.sets.isNotEmpty()) && (tag.isEmpty() || tag in it.tags) && it.matchesSearchTerm(term)
         }
     }
 }

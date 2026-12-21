@@ -2,7 +2,10 @@
 
 package com.cashmere.svt.ui
 
+import android.app.Activity
 import android.content.ClipboardManager
+import android.content.Context
+import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
@@ -34,32 +37,46 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cashmere.svt.Actions
 import com.cashmere.svt.miyoushe.*
 import com.cashmere.svt.model.*
 import com.cashmere.svt.store.*
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicLong
 
-private val receiptSeq = AtomicLong(0L)
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
 
-private data class CdkReceipt(
-    val code: String,
-    val success: Boolean,
-    val retcode: Int,
-    val text: String,
-    val id: Long = receiptSeq.incrementAndGet()
-)
-
-private enum class CdkBatchItemState { Waiting, WaitingCooldown, Redeeming, Done }
-
-private data class CdkConfirmRequest(
+internal data class CdkConfirmRequest(
     val codes: List<String>,
     val isBatch: Boolean,
-    val fromPasteTab: Boolean = false
+    val fromPasteTab: Boolean = false,
+    val accountKey: String = "",
+    val roleKey: String = ""
+)
+
+internal val CdkConfirmRequestSaver: Saver<CdkConfirmRequest?, Any> = Saver(
+    save = { req ->
+        if (req == null) arrayListOf<Any>()
+        else arrayListOf<Any>(req.isBatch, req.fromPasteTab, req.accountKey, req.roleKey).apply {
+            addAll(req.codes)
+        }
+    },
+    restore = { raw ->
+        val parts = raw as? List<*> ?: return@Saver null
+        if (parts.size < 5) return@Saver null
+        val isBatch = parts[0] as? Boolean ?: return@Saver null
+        val fromPasteTab = parts[1] as? Boolean ?: return@Saver null
+        val accountKey = parts[2] as? String ?: return@Saver null
+        val roleKey = parts[3] as? String ?: return@Saver null
+        val codeList = parts.drop(4).mapNotNull { it as? String }
+        if (codeList.isEmpty()) return@Saver null
+        CdkConfirmRequest(codeList, isBatch, fromPasteTab, accountKey, roleKey)
+    }
 )
 
 @Composable
@@ -70,7 +87,7 @@ fun PlanetCodesPane(
     actions: Actions,
     accountSnapshot: AccountSnapshot,
     authRepository: AuthRepository,
-    cdkRepository: CdkRepository,
+    cdkSession: CdkRedeemSession,
     onOpenLogin: () -> Unit
 ) {
     var topTab by rememberSaveable { mutableStateOf("已知兑换码") }
@@ -82,17 +99,16 @@ fun PlanetCodesPane(
     val copy = rememberCopy()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val bundledCodes = remember { codes.map { it.code }.toSet() }
-    val latestSnapshot by rememberUpdatedState(accountSnapshot)
+    val cdkState by cdkSession.state.collectAsStateWithLifecycle()
 
     var roles by remember(accountSnapshot.activeKey, accountSnapshot.revision) {
         mutableStateOf(authRepository.cachedRoles(ExternalApiConfig.planetGameBiz).orEmpty())
     }
-    var selectedRoleKey by remember(accountSnapshot.activeKey) { mutableStateOf("") }
     var rolesLoading by remember { mutableStateOf(false) }
     var rolesError by remember { mutableStateOf("") }
     var rolesRefreshNonce by remember { mutableIntStateOf(0) }
 
+    val selectedRoleKey = cdkState.selectedRoleKey
     val activeRole = remember(roles, selectedRoleKey) {
         roles.firstOrNull { "${it.region}:${it.roleId}" == selectedRoleKey }
             ?: roles.firstOrNull { it.isChosen }
@@ -100,33 +116,35 @@ fun PlanetCodesPane(
     }
     val activeRoleKey = activeRole?.let { "${it.region}:${it.roleId}" }.orEmpty()
 
-    var confirmRequest by remember { mutableStateOf<CdkConfirmRequest?>(null) }
-    var inlineBusyCode by remember { mutableStateOf("") }
-    val inlineResults = remember(accountSnapshot.activeKey, activeRoleKey) { mutableStateMapOf<String, CdkReceipt>() }
-    val recentReceipts = remember(accountSnapshot.activeKey, activeRoleKey) { mutableStateListOf<CdkReceipt>() }
-    var pasteBusy by remember { mutableStateOf(false) }
-    var pasteFeedback by remember(accountSnapshot.activeKey, activeRoleKey) { mutableStateOf<CdkReceipt?>(null) }
+    var confirmRequest by rememberSaveable(stateSaver = CdkConfirmRequestSaver) {
+        mutableStateOf<CdkConfirmRequest?>(null)
+    }
+    val inlineBusyCode = cdkState.inlineBusyCode
+    val inlineResults = cdkState.inlineResults
+    val recentReceipts = cdkState.recentReceipts
+    val pasteBusy = cdkState.pasteBusy
+    val pasteFeedback = cdkState.pasteFeedback
+    val batchQueue = cdkState.batchQueue
+    val batchRunning = cdkState.batchRunning
+    val batchActiveCode = cdkState.batchActiveCode
+    val batchActiveState = cdkState.batchActiveState
+    val batchWaitMsLeft = cdkState.batchWaitMsLeft
+    val batchWaitTotalMs = cdkState.batchWaitTotalMs
+    val batchResults = cdkState.batchResults
 
-    var batchRunning by remember { mutableStateOf(false) }
-    var batchJob by remember { mutableStateOf<Job?>(null) }
-    var batchActiveCode by remember { mutableStateOf("") }
-    var batchActiveState by remember { mutableStateOf(CdkBatchItemState.Waiting) }
-    var batchWaitMsLeft by remember { mutableLongStateOf(0L) }
-    var batchWaitTotalMs by remember { mutableLongStateOf(1L) }
-    val batchResults = remember(accountSnapshot.activeKey, activeRoleKey) { mutableStateMapOf<String, CdkReceipt>() }
-    val currentJob by rememberUpdatedState(batchJob)
-
-    LaunchedEffect(accountSnapshot.activeKey, activeRoleKey) {
-        currentJob?.cancel()
-        batchRunning = false
+    LaunchedEffect(accountSnapshot.loggedIn, accountSnapshot.activeKey, activeRoleKey) {
+        confirmRequest?.let { req ->
+            if (!accountSnapshot.loggedIn || req.accountKey != accountSnapshot.activeKey || req.roleKey != activeRoleKey) {
+                confirmRequest = null
+            }
+        }
+        cdkSession.syncContext(accountSnapshot.loggedIn, accountSnapshot.activeKey, activeRoleKey)
     }
 
     LaunchedEffect(accountSnapshot.loggedIn, accountSnapshot.activeKey, rolesRefreshNonce) {
         if (!accountSnapshot.loggedIn) {
             roles = emptyList()
             rolesError = ""
-            batchJob?.cancel()
-            batchRunning = false
             return@LaunchedEffect
         }
         rolesLoading = true
@@ -134,18 +152,18 @@ fun PlanetCodesPane(
         runCatching { authRepository.loadBoundRoles(ExternalApiConfig.planetGameBiz, force = rolesRefreshNonce > 0) }
             .onSuccess { list ->
                 roles = list
-                if (list.isNotEmpty() && list.none { "${it.region}:${it.roleId}" == selectedRoleKey }) {
+                if (list.isNotEmpty() && list.none { "${it.region}:${it.roleId}" == cdkSession.state.value.selectedRoleKey }) {
                     val chosen = list.firstOrNull { it.isChosen } ?: list.first()
-                    selectedRoleKey = "${chosen.region}:${chosen.roleId}"
+                    cdkSession.selectRole("${chosen.region}:${chosen.roleId}")
                 }
             }
             .onFailure { rolesError = it.toMiyousheException().userText }
         rolesLoading = false
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(cdkSession) {
         onDispose {
-            batchJob?.cancel()
+            cdkSession.onPaneDisposed(context.findActivity()?.isChangingConfigurations == true)
         }
     }
 
@@ -154,13 +172,10 @@ fun PlanetCodesPane(
         return clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
     }
 
-    fun markUsedIfKnown(code: String, retcode: Int) {
-        if ((retcode == 0 || retcode == -2017) && code in bundledCodes) {
-            actions.markUsed(code)
-        }
-    }
+    fun redemptionBusy() = cdkState.busy
 
     fun runSingleRedeem(rawCode: String, fromPasteTab: Boolean) {
+        if (redemptionBusy()) return
         val role = activeRole ?: run {
             Toast.makeText(context, "请先绑定星布谷地角色", Toast.LENGTH_SHORT).show()
             return
@@ -170,108 +185,22 @@ fun PlanetCodesPane(
             onOpenLogin()
             return
         }
-        scope.launch {
-            if (fromPasteTab) pasteBusy = true else inlineBusyCode = rawCode
-            val target = CdkRedeemTarget(
-                accountKey = accountKey,
-                role = role,
-                isCurrent = { latestSnapshot.activeKey == accountKey }
-            )
-            try {
-                val res = cdkRepository.redeem(target, rawCode, allowFallback = true)
-                val receipt = CdkReceipt(res.code, res.success, res.retcode, res.userText)
-                inlineResults[rawCode] = receipt
-                inlineResults[res.code] = receipt
-                markUsedIfKnown(res.code, res.retcode)
-                if (fromPasteTab) {
-                    pasteFeedback = receipt
-                    recentReceipts.removeAll { it.code == res.code }
-                    recentReceipts.add(0, receipt)
-                    if (recentReceipts.size > 12) recentReceipts.removeAt(recentReceipts.lastIndex)
-                }
-            } catch (err: CancellationException) {
-                throw err
-            } catch (err: Throwable) {
-                val ex = err.toMiyousheException()
-                val receipt = CdkReceipt(rawCode.trim(), false, ex.retcode, ex.userText)
-                inlineResults[rawCode] = receipt
-                if (fromPasteTab) {
-                    pasteFeedback = receipt
-                    recentReceipts.removeAll { it.code == receipt.code }
-                    recentReceipts.add(0, receipt)
-                    if (recentReceipts.size > 12) recentReceipts.removeAt(recentReceipts.lastIndex)
-                }
-            } finally {
-                if (fromPasteTab) pasteBusy = false else if (inlineBusyCode == rawCode) inlineBusyCode = ""
-            }
-        }
+        cdkSession.startSingle(accountKey, role, rawCode, fromPasteTab)
     }
 
     fun startBatchRedeem(codeList: List<String>) {
+        if (redemptionBusy() || codeList.isEmpty()) return
         val role = activeRole ?: return
         val accountKey = accountSnapshot.activeKey
         if (!accountSnapshot.loggedIn || accountKey.isEmpty()) {
             onOpenLogin()
             return
         }
-        batchJob?.cancel()
-        batchResults.clear()
-        batchRunning = true
-        batchActiveCode = ""
-        batchWaitMsLeft = 0L
-        batchJob = scope.launch {
-            try {
-                val hooks = object : CdkBatchHooks {
-                    override fun isCurrent(): Boolean =
-                        batchRunning && latestSnapshot.loggedIn && latestSnapshot.activeKey == accountKey
-
-                    override suspend fun wait(code: String, durationMs: Long): Boolean {
-                        batchActiveCode = code
-                        batchActiveState = CdkBatchItemState.Waiting
-                        batchWaitTotalMs = durationMs.coerceAtLeast(1L)
-                        var remaining = durationMs
-                        while (remaining > 0L && isCurrent()) {
-                            batchWaitMsLeft = remaining
-                            val step = minOf(100L, remaining)
-                            delay(step)
-                            remaining -= step
-                        }
-                        batchWaitMsLeft = 0L
-                        return isCurrent()
-                    }
-
-                    override suspend fun redeem(code: String): CdkRedeemResult {
-                        batchActiveCode = code
-                        batchActiveState = CdkBatchItemState.Redeeming
-                        return cdkRepository.redeem(
-                            CdkRedeemTarget(accountKey, role, isCurrent = ::isCurrent),
-                            code,
-                            allowFallback = false
-                        )
-                    }
-
-                    override fun onResult(code: String, result: CdkRedeemResult) {
-                        val receipt = CdkReceipt(code, result.success, result.retcode, result.userText)
-                        batchResults[code] = receipt
-                        inlineResults[code] = receipt
-                        markUsedIfKnown(code, result.retcode)
-                    }
-
-                    override fun onError(code: String, error: MiyousheException) {
-                        batchResults[code] = CdkReceipt(code, false, error.retcode, error.userText)
-                    }
-                }
-                runCdkBatch(codeList, hooks)
-            } finally {
-                batchRunning = false
-                batchActiveCode = ""
-                batchWaitMsLeft = 0L
-            }
-        }
+        cdkSession.startBatch(accountKey, role, codeList)
     }
 
     val rows = filterCodes(region, filter, focus, used)
-    val parsedBatchCodes = remember(batchInput) { splitCdkBatch(batchInput) }
+    val parsedBatchCodes = if (batchRunning) batchQueue else remember(batchInput) { splitCdkBatch(batchInput) }
     fun top() { scope.launch { chrome.state.scrollToItem(0) } }
 
     ScreenFrame(
@@ -319,7 +248,7 @@ fun PlanetCodesPane(
                         roles.forEach { role ->
                             val key = "${role.region}:${role.roleId}"
                             Pill(role.nickname.ifEmpty { role.roleId }, selected = key == activeRoleKey, size = 11) {
-                                if (!batchRunning) selectedRoleKey = key
+                                cdkSession.selectRole(key)
                             }
                         }
                     }
@@ -341,6 +270,7 @@ fun PlanetCodesPane(
                         Label("共 ${rows.size} 条", 13, palette.textSecondary.c)
                         if (focus.isNotEmpty()) Pill(focus, icon = Symbol.Close) { focus = "" }
                         Pill("填入批量", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, size = 12) {
+                            if (batchQueue.isNotEmpty()) return@Pill
                             val cnUnused = rows.filter { it.region == "国服" && it.code !in used }.map { it.code }
                             if (cnUnused.isEmpty()) {
                                 Toast.makeText(context, "当前列表没有未用的国服码", Toast.LENGTH_SHORT).show()
@@ -390,10 +320,15 @@ fun PlanetCodesPane(
                                     fill = palette.primaryContainer.c,
                                     icon = Symbol.Key
                                 ) {
-                                    if (busy) return@Pill
+                                    if (redemptionBusy()) return@Pill
                                     if (!accountSnapshot.loggedIn) onOpenLogin()
                                     else if (activeRole == null) Toast.makeText(context, "请先绑定星布谷地角色", Toast.LENGTH_SHORT).show()
-                                    else confirmRequest = CdkConfirmRequest(listOf(row.code), isBatch = false)
+                                    else confirmRequest = CdkConfirmRequest(
+                                        listOf(row.code),
+                                        isBatch = false,
+                                        accountKey = accountSnapshot.activeKey,
+                                        roleKey = activeRoleKey
+                                    )
                                 }
                             }
                             MorphingCopyButton("复制", prominent = true) { copy(row.code, "已复制") }
@@ -430,9 +365,15 @@ fun PlanetCodesPane(
                                 onClick = {
                                     if (!accountSnapshot.loggedIn) onOpenLogin()
                                     else if (activeRole == null) Toast.makeText(context, "请先绑定星布谷地角色", Toast.LENGTH_SHORT).show()
-                                    else confirmRequest = CdkConfirmRequest(listOf(pasteInput.trim()), isBatch = false, fromPasteTab = true)
+                                    else confirmRequest = CdkConfirmRequest(
+                                        listOf(pasteInput.trim()),
+                                        isBatch = false,
+                                        fromPasteTab = true,
+                                        accountKey = accountSnapshot.activeKey,
+                                        roleKey = activeRoleKey
+                                    )
                                 },
-                                enabled = !pasteBusy && pasteInput.isNotBlank(),
+                                enabled = !redemptionBusy() && pasteInput.isNotBlank(),
                                 shape = RoundedCornerShape(22.dp)
                             ) {
                                 Text(if (pasteBusy) "兑换中…" else "兑换")
@@ -467,7 +408,7 @@ fun PlanetCodesPane(
                         Label("批量兑换", 16, weight = FontWeight.Bold)
                         OutlinedTextField(
                             value = batchInput,
-                            onValueChange = { if (!batchRunning) batchInput = it },
+                            onValueChange = { if (batchQueue.isEmpty()) batchInput = it },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
                             maxLines = 8,
                             enabled = !batchRunning,
@@ -480,13 +421,13 @@ fun PlanetCodesPane(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Pill("粘贴", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, icon = Symbol.Paste) {
-                                if (!batchRunning) {
+                                if (batchQueue.isEmpty()) {
                                     val text = clipboardText()
                                     if (text.isNotBlank()) batchInput = text
                                 }
                             }
                             Pill("填入未用国服码", size = 12) {
-                                if (!batchRunning) {
+                                if (batchQueue.isEmpty()) {
                                     batchInput = codes.filter { it.region == "国服" && it.code !in used }.joinToString("\n") { it.code }
                                 }
                             }
@@ -495,10 +436,7 @@ fun PlanetCodesPane(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                             if (batchRunning) {
                                 Button(
-                                    onClick = {
-                                        batchRunning = false
-                                        batchJob?.cancel()
-                                    },
+                                    onClick = { cdkSession.stopBatch() },
                                     colors = ButtonDefaults.buttonColors(containerColor = palette.danger.c),
                                     shape = RoundedCornerShape(22.dp)
                                 ) { Text("停止兑换") }
@@ -507,9 +445,14 @@ fun PlanetCodesPane(
                                     onClick = {
                                         if (!accountSnapshot.loggedIn) onOpenLogin()
                                         else if (activeRole == null) Toast.makeText(context, "请先绑定星布谷地角色", Toast.LENGTH_SHORT).show()
-                                        else confirmRequest = CdkConfirmRequest(parsedBatchCodes, isBatch = true)
+                                        else confirmRequest = CdkConfirmRequest(
+                                            parsedBatchCodes,
+                                            isBatch = true,
+                                            accountKey = accountSnapshot.activeKey,
+                                            roleKey = activeRoleKey
+                                        )
                                     },
-                                    enabled = parsedBatchCodes.isNotEmpty(),
+                                    enabled = !redemptionBusy() && parsedBatchCodes.isNotEmpty(),
                                     shape = RoundedCornerShape(22.dp)
                                 ) { Text("批量兑换") }
                             }
@@ -724,18 +667,19 @@ fun NeighborsScreen(
     val snackbarHostState=remember { SnackbarHostState() }
     val expandedByNeighbor=uiState.expandedByNeighbor
     val segmentByNeighbor=uiState.segmentByNeighbor
-    var editor by remember { mutableStateOf<GiftEditorRequest?>(null) }
-    var editorSession by remember { mutableLongStateOf(0L) }
+    var editor by rememberSaveable(stateSaver = GiftEditorRequestSaver) { mutableStateOf<GiftEditorRequest?>(null) }
+    var editorSession by rememberSaveable { mutableLongStateOf(0L) }
     var deletingId by remember { mutableStateOf<String?>(null) }
-    var undoRecord by remember { mutableStateOf<NeighborGiftRecord?>(null) }
-    var undoGeneration by remember { mutableIntStateOf(0) }
+    var undoRecord by rememberSaveable(stateSaver = NeighborGiftRecordSaver) { mutableStateOf<NeighborGiftRecord?>(null) }
+    var undoMessage by rememberSaveable { mutableStateOf("已删除") }
+    var undoGeneration by rememberSaveable { mutableIntStateOf(0) }
     var undoRestoring by remember { mutableStateOf(false) }
     fun top() { scope.launch { chrome.state.scrollToItem(0) } }
     fun show(q: String) { region=ALL; query=q; searching=false; top() }
     val rows=neighbors.filter { (region==ALL || it.region==region) && it.matches(query) }
     val historyByNeighbor: Map<String,List<NeighborGiftRecord>> = remember(giftHistory) {
         if (giftHistory is GiftHistoryState.Ready) {
-            giftHistory.records.groupBy { it.neighborId }.mapValues { sortNeighborGiftRecords(it.value) }
+            giftHistory.records.groupBy { it.neighborId }
         } else emptyMap()
     }
     LaunchedEffect(query) {
@@ -752,27 +696,44 @@ fun NeighborsScreen(
     }
     fun offerUndo(snapshot: NeighborGiftRecord, message: String = "已删除") {
         undoRecord=snapshot
-        val generation=++undoGeneration
-        scope.launch {
-            if (generation!=undoGeneration) return@launch
+        undoMessage=message
+        undoGeneration++
+    }
+    LaunchedEffect(giftHistory, undoRecord?.id) {
+        val pendingId = undoRecord?.id ?: return@LaunchedEffect
+        if (giftHistory is GiftHistoryState.Ready && giftHistory.records.any { it.id == pendingId }) {
+            undoRecord = null
+        }
+    }
+    LaunchedEffect(undoRecord, undoGeneration) {
+        val snapshot = undoRecord ?: run {
             snackbarHostState.currentSnackbarData?.dismiss()
-            if (generation!=undoGeneration) return@launch
-            val result=snackbarHostState.showSnackbar(
-                message=message,actionLabel="撤销",withDismissAction=false,duration=SnackbarDuration.Indefinite
-            )
-            if (result==SnackbarResult.ActionPerformed && generation==undoGeneration) {
-                undoRestoring=true
-                try {
-                    actions.restoreGift(snapshot)
-                    if (generation==undoGeneration && undoRecord?.id==snapshot.id) undoRecord=null
-                } catch (cancel: CancellationException) {
-                    throw cancel
-                } catch (failure: Throwable) {
-                    if (generation==undoGeneration) offerUndo(snapshot,"撤销失败（${giftHistoryErrorMessage(failure)}）")
-                } finally {
-                    undoRestoring=false
+            return@LaunchedEffect
+        }
+        val generation = undoGeneration
+        snackbarHostState.currentSnackbarData?.dismiss()
+        val result = snackbarHostState.showSnackbar(
+            message = undoMessage,
+            actionLabel = "撤销",
+            withDismissAction = false,
+            duration = SnackbarDuration.Indefinite
+        )
+        if (result == SnackbarResult.ActionPerformed && generation == undoGeneration && undoRecord?.id == snapshot.id) {
+            undoRestoring = true
+            try {
+                actions.restoreGift(snapshot)
+                if (generation == undoGeneration && undoRecord?.id == snapshot.id) undoRecord = null
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (failure: Throwable) {
+                if (generation == undoGeneration && undoRecord?.id == snapshot.id) {
+                    offerUndo(snapshot, "撤销失败（${giftHistoryErrorMessage(failure)}）")
                 }
+            } finally {
+                undoRestoring = false
             }
+        } else if (result == SnackbarResult.Dismissed && generation == undoGeneration && undoRecord?.id == snapshot.id) {
+            undoRecord = null
         }
     }
     fun deleteRecord(record: NeighborGiftRecord) {
@@ -889,6 +850,7 @@ fun NeighborsScreen(
         editor?.let { request ->
             key(request.session) {
                 NeighborGiftEditorSheet(
+                    session=request.session,
                     initialNeighbor=request.neighbor,
                     initialRecord=request.record,
                     selectableNeighbors=if (request.selectable) neighbors else null,
@@ -906,11 +868,77 @@ fun NeighborsScreen(
     }
 }
 
-private data class GiftEditorRequest(
+internal data class GiftEditorRequest(
     val session: Long,
     val neighbor: PlanetNeighbor,
     val record: NeighborGiftRecord?,
     val selectable: Boolean
+)
+
+internal val NeighborGiftRecordSaver: Saver<NeighborGiftRecord?, Any> = Saver(
+    save = { record ->
+        if (record == null) arrayListOf<Any>()
+        else arrayListOf(
+            record.id,
+            record.neighborId,
+            record.sentOn,
+            record.giftName,
+            record.createdAtMs,
+            record.catalogRef?.source.orEmpty(),
+            record.catalogRef?.id.orEmpty()
+        )
+    },
+    restore = { raw ->
+        val parts = raw as? List<*> ?: return@Saver null
+        if (parts.size != 7) return@Saver null
+        val id = parts[0] as? String ?: return@Saver null
+        val neighborId = parts[1] as? String ?: return@Saver null
+        val sentOn = parts[2] as? String ?: return@Saver null
+        val giftName = parts[3] as? String ?: return@Saver null
+        val createdAtMs = (parts[4] as? Number)?.toLong() ?: return@Saver null
+        val refSource = parts[5] as? String ?: ""
+        val refId = parts[6] as? String ?: ""
+        val ref = if (refSource.isNotEmpty() && refId.isNotEmpty()) GiftCatalogRef(refSource, refId) else null
+        NeighborGiftRecord(id, neighborId, sentOn, giftName, ref, createdAtMs)
+    }
+)
+
+internal val GiftEditorRequestSaver: Saver<GiftEditorRequest?, Any> = Saver(
+    save = { request ->
+        if (request == null) arrayListOf<Any>()
+        else arrayListOf(
+            request.session,
+            request.neighbor.id,
+            request.selectable,
+            request.record?.id.orEmpty(),
+            request.record?.neighborId.orEmpty(),
+            request.record?.sentOn.orEmpty(),
+            request.record?.giftName.orEmpty(),
+            request.record?.createdAtMs ?: -1L,
+            request.record?.catalogRef?.source.orEmpty(),
+            request.record?.catalogRef?.id.orEmpty()
+        )
+    },
+    restore = { raw ->
+        val parts = raw as? List<*> ?: return@Saver null
+        if (parts.size != 10) return@Saver null
+        val session = (parts[0] as? Number)?.toLong() ?: return@Saver null
+        val neighborId = parts[1] as? String ?: return@Saver null
+        val selectable = parts[2] as? Boolean ?: return@Saver null
+        val neighbor = neighbors.firstOrNull { it.id == neighborId } ?: return@Saver null
+        val recId = parts[3] as? String ?: ""
+        val record = if (recId.isNotEmpty()) {
+            val recNeighborId = parts[4] as? String ?: return@Saver null
+            val sentOn = parts[5] as? String ?: return@Saver null
+            val giftName = parts[6] as? String ?: return@Saver null
+            val createdAtMs = (parts[7] as? Number)?.toLong() ?: return@Saver null
+            val refSource = parts[8] as? String ?: ""
+            val refId = parts[9] as? String ?: ""
+            val ref = if (refSource.isNotEmpty() && refId.isNotEmpty()) GiftCatalogRef(refSource, refId) else null
+            NeighborGiftRecord(recId, recNeighborId, sentOn, giftName, ref, createdAtMs)
+        } else null
+        GiftEditorRequest(session, neighbor, record, selectable)
+    }
 )
 
 @Composable

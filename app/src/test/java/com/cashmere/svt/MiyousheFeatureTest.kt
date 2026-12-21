@@ -1,7 +1,16 @@
 package com.cashmere.svt
 
+import androidx.compose.runtime.saveable.SaverScope
 import com.cashmere.svt.miyoushe.*
+import com.cashmere.svt.ui.CdkConfirmRequest
+import com.cashmere.svt.ui.CdkConfirmRequestSaver
 import com.google.gson.JsonParser
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -149,6 +158,21 @@ class MiyousheFeatureTest {
         assertEquals("tk123", AuthRepository.paramOf("https://example.invalid/?expire=10&tk=tk123#/qr", "tk"))
     }
 
+    @Test fun houseAndAchievementScoresNeverBorrowEachOthersValues() {
+        val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
+        fun scores(index: String): Pair<Int, Int> {
+            val result = PlanetRecordRepository.buildOverview(
+                role, JsonParser.parseString(index).asJsonObject, JsonParser.parseString("{}").asJsonObject
+            )
+            return result.houseScore to result.achievementScore
+        }
+        assertEquals(-1 to 456, scores("""{"achievement":{"most_recent_score":321,"score":456}}"""))
+        assertEquals(-1 to 321, scores("""{"achievement":{"most_recent_score":321}}"""))
+        assertEquals(0 to 0, scores("""{"house_score":0,"achievement_score":0,"achievement":{"most_recent_score":321}}"""))
+        assertEquals(80 to -1, scores("""{"house":{"most_recent_score":80}}"""))
+        assertEquals(-1 to -1, scores("{}"))
+    }
+
     @Test fun planetRecordParsingPreservesZeroAndMissingSemantics() {
         val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
         val index = JsonParser.parseString(
@@ -163,6 +187,10 @@ class MiyousheFeatureTest {
             """{"nickname":"星友","level":7,"galaxy_name":"星系","main_land_name":"谷地","cumulative_login_days":15,"planet_tree_level":4}"""
         ).asJsonObject
         val overview = PlanetRecordRepository.buildOverview(role, index, basic)
+        assertTrue(overview.belongsTo(role))
+        assertFalse(overview.belongsTo(role.copy(roleId = "10002")))
+        assertFalse(overview.belongsTo(role.copy(region = "cn_2")))
+        assertFalse(overview.belongsTo(null))
         assertTrue(overview.nativeAvailable)
         assertEquals(0, overview.codexScore)
         assertEquals(420, overview.houseScore)
@@ -173,6 +201,28 @@ class MiyousheFeatureTest {
         assertEquals(50.0, PlanetRecordRepository.collectionPercent(overview.codexPercent, overview.codexCur, overview.codexTotal), 0.01)
         assertEquals("12 / 24", PlanetRecordRepository.collectionCount(overview.codexCur, overview.codexTotal))
         assertEquals(0, overview.neighbors.single().favorLevel)
+    }
+
+    @Test fun cancelledBatchIgnoresLateSuccessAndFailureEvenAfterRestart() = runBlocking {
+        for (fail in listOf(false, true)) {
+            var owner = 1
+            val attempts = mutableListOf<String>()
+            val updates = mutableListOf<String>()
+            runCdkBatch(listOf("FIRST", "SECOND"), object : CdkBatchHooks {
+                override fun isCurrent() = owner == 1
+                override suspend fun wait(code: String, durationMs: Long) = true
+                override suspend fun redeem(code: String): CdkRedeemResult {
+                    attempts.add(code)
+                    owner = 2
+                    if (fail) throw MiyousheException(ApiErrorKind.NEED_LOGIN, "expired", -100)
+                    return CdkRedeemResult(true, 0, "ok", "兑换成功", "demo_cn", code)
+                }
+                override fun onResult(code: String, result: CdkRedeemResult) { updates.add(code) }
+                override fun onError(code: String, error: MiyousheException) { updates.add(code) }
+            })
+            assertEquals(listOf("FIRST"), attempts)
+            assertTrue(updates.isEmpty())
+        }
     }
 
     @Test fun cdkValidationSplittingAndBatchQueueBehaveCorrectly() = runBlocking {
@@ -237,5 +287,100 @@ class MiyousheFeatureTest {
         assertTrue(nonCommunity.contains("account_id_v2=778899"))
         assertTrue(nonCommunity.contains("stoken=v2_st_xyz"))
         assertTrue(nonCommunity.contains("mid=mid_01"))
+    }
+
+    @Test fun cdkBatchSessionSurvivesSameContextResyncWithoutDuplicateRedeem() = runBlocking {
+        val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
+            val roleKey = "${role.region}:${role.roleId}"
+            val firstDone = CompletableDeferred<Unit>()
+            val resumeSecond = CompletableDeferred<Unit>()
+            val calls = mutableListOf<String>()
+            val marked = mutableListOf<String>()
+            val session = CdkRedeemSession(
+                scope = vmScope,
+                redeemCode = { _, code, _ ->
+                    calls.add(code)
+                    if (code == "CODE_B") {
+                        firstDone.complete(Unit)
+                        resumeSecond.await()
+                    }
+                    CdkRedeemResult(true, 0, "ok", "兑换成功", "demo_cn", code)
+                },
+                bundledCodes = setOf("CODE_A", "CODE_C"),
+                onMarkUsed = { marked.add(it) },
+                delayPicker = { 0L }
+            )
+            session.syncContext(true, "acc1", roleKey)
+            session.selectRole(roleKey)
+            session.startBatch("acc1", role, listOf("CODE_A", "CODE_B", "CODE_C"))
+            firstDone.await()
+
+            session.onPaneDisposed(changingConfigurations = true)
+            session.syncContext(true, "acc1", roleKey)
+            assertTrue(session.state.value.batchRunning)
+            assertEquals("CODE_A", session.state.value.batchResults["CODE_A"]?.code)
+
+            resumeSecond.complete(Unit)
+            var waited = 0
+            while (session.state.value.batchRunning && waited < 200) {
+                delay(10)
+                waited++
+            }
+            assertFalse(session.state.value.batchRunning)
+            assertEquals(listOf("CODE_A", "CODE_B", "CODE_C"), calls)
+            assertEquals(setOf("CODE_A", "CODE_B", "CODE_C"), session.state.value.batchResults.keys)
+            assertEquals(listOf("CODE_A", "CODE_C"), marked)
+
+            session.syncContext(true, "acc1", "cn_1:20002")
+            assertTrue(session.state.value.batchResults.isEmpty())
+
+            val saverScope = SaverScope { true }
+            val confirm = CdkConfirmRequest(listOf("CODE_A", "CODE_B"), isBatch = true, fromPasteTab = false, accountKey = "acc1", roleKey = roleKey)
+            assertEquals(confirm, CdkConfirmRequestSaver.restore(requireNotNull(with(CdkConfirmRequestSaver) { saverScope.save(confirm) })))
+            assertNull(CdkConfirmRequestSaver.restore(requireNotNull(with(CdkConfirmRequestSaver) { saverScope.save(null) })))
+        } finally {
+            vmScope.cancel()
+        }
+    }
+
+    @Test fun cdkBatchSessionCancelsRemainingCodesWhenLeavingCodesPage() = runBlocking {
+        val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
+            val roleKey = "${role.region}:${role.roleId}"
+            val enteredSecond = CompletableDeferred<Unit>()
+            val holdSecond = CompletableDeferred<Unit>()
+            val calls = mutableListOf<String>()
+            val session = CdkRedeemSession(
+                scope = vmScope,
+                redeemCode = { _, code, _ ->
+                    calls.add(code)
+                    if (code == "CODE_2") {
+                        enteredSecond.complete(Unit)
+                        holdSecond.await()
+                    }
+                    CdkRedeemResult(true, 0, "ok", "兑换成功", "demo_cn", code)
+                },
+                bundledCodes = emptySet(),
+                onMarkUsed = {},
+                delayPicker = { 0L }
+            )
+            session.syncContext(true, "acc1", roleKey)
+            session.startBatch("acc1", role, listOf("CODE_1", "CODE_2", "CODE_3"))
+            enteredSecond.await()
+
+            session.onPaneDisposed(changingConfigurations = false)
+            holdSecond.complete(Unit)
+            delay(50)
+
+            assertFalse(session.state.value.batchRunning)
+            assertTrue(session.state.value.batchQueue.isEmpty())
+            assertEquals(listOf("CODE_1", "CODE_2"), calls)
+            assertEquals(setOf("CODE_1"), session.state.value.batchResults.keys)
+        } finally {
+            vmScope.cancel()
+        }
     }
 }

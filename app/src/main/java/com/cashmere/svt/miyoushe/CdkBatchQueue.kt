@@ -48,12 +48,14 @@ suspend fun runCdkBatch(
             } catch (err: kotlinx.coroutines.CancellationException) {
                 throw err
             } catch (err: Throwable) {
+                if (!hooks.isCurrent()) return
                 val ex = err.toMiyousheException()
                 hooks.onError(code, ex)
                 if (ex.kind == ApiErrorKind.NEED_LOGIN) return
                 break
             }
-            if (hooks.isCurrent() && isCdkCooldown(result)) {
+            if (!hooks.isCurrent()) return
+            if (isCdkCooldown(result)) {
                 if (retries < CDK_MAX_COOLDOWN_RETRIES) {
                     retries++
                     delayMs = CDK_COOLDOWN_DELAY_MS

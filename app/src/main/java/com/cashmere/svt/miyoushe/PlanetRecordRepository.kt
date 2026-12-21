@@ -47,7 +47,10 @@ data class PlanetRecordOverview(
     val nativeAvailable: Boolean,
     val fallbackHint: String = "",
     val fetchedAtMs: Long = System.currentTimeMillis()
-)
+) {
+    fun belongsTo(role: GameRole?): Boolean =
+        role != null && region == role.region && roleId == role.roleId
+}
 
 class PlanetRecordRepository(
     private val accountStore: AccountStore,
@@ -150,13 +153,13 @@ class PlanetRecordRepository(
                 house.get("score"),
                 house.get("house_score"),
                 house.get("most_recent_score"),
-                index.get("house_score"),
-                achievement.get("most_recent_score")
+                index.get("house_score")
             )
             val achievementScore = firstAmount(
                 achievement.get("score"),
                 achievement.get("achievement_score"),
-                index.get("achievement_score")
+                index.get("achievement_score"),
+                achievement.get("most_recent_score")
             )
 
             return PlanetRecordOverview(

@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
@@ -239,8 +240,21 @@ private fun GiftCandidateCard(
     }
 }
 
+internal val GiftCatalogRefSaver: Saver<GiftCatalogRef?, Any> = Saver(
+    save = { ref -> if (ref == null) arrayListOf<String>() else arrayListOf(ref.source, ref.id) },
+    restore = { raw ->
+        val parts = raw as? List<*> ?: return@Saver null
+        if (parts.size == 2) {
+            val source = parts[0] as? String ?: return@Saver null
+            val id = parts[1] as? String ?: return@Saver null
+            GiftCatalogRef(source, id)
+        } else null
+    }
+)
+
 @Composable
 internal fun NeighborGiftEditorSheet(
+    session: Long,
     initialNeighbor: PlanetNeighbor,
     initialRecord: NeighborGiftRecord?,
     selectableNeighbors: List<PlanetNeighbor>?,
@@ -254,14 +268,17 @@ internal fun NeighborGiftEditorSheet(
     val keyboard = LocalSoftwareKeyboardController.current
     val searchIndex = guides.giftSearchIndex
     val choices = selectableNeighbors ?: listOf(initialNeighbor)
-    var neighborId by rememberSaveable { mutableStateOf(initialNeighbor.id) }
+    val draftKey = "$session:${initialNeighbor.id}:${initialRecord?.id.orEmpty()}"
+    var neighborId by rememberSaveable(draftKey) { mutableStateOf(initialNeighbor.id) }
     val neighbor = choices.firstOrNull { it.id == neighborId } ?: initialNeighbor
-    var sentOn by rememberSaveable { mutableStateOf(initialRecord?.sentOn ?: todayGiftDateKey()) }
-    var giftName by rememberSaveable { mutableStateOf(initialRecord?.giftName.orEmpty()) }
-    var selectedRef by remember { mutableStateOf(initialRecord?.catalogRef?.copy()) }
+    var sentOn by rememberSaveable(draftKey) { mutableStateOf(initialRecord?.sentOn ?: todayGiftDateKey()) }
+    var giftName by rememberSaveable(draftKey) { mutableStateOf(initialRecord?.giftName.orEmpty()) }
+    var selectedRef by rememberSaveable(draftKey, stateSaver = GiftCatalogRefSaver) {
+        mutableStateOf(initialRecord?.catalogRef?.copy())
+    }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable(draftKey) { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<GiftSearchCandidate>>(emptyList()) }
     var matchCount by remember { mutableIntStateOf(0) }
     var searched by remember { mutableStateOf(false) }
@@ -321,12 +338,15 @@ internal fun NeighborGiftEditorSheet(
                 saving = true
                 error = null
                 val refSnapshot = selectedRef?.copy()
+                val recipient = neighbor.id
+                val date = sentOn
+                val name = giftName
                 scope.launch {
                     try {
                         val saved = if (initialRecord == null) {
-                            actions.addGift(neighbor.id, sentOn, giftName, refSnapshot)
+                            actions.addGift(recipient, date, name, refSnapshot)
                         } else {
-                            actions.editGift(initialRecord.id, sentOn, giftName, refSnapshot)
+                            actions.editGift(initialRecord.id, date, name, refSnapshot)
                         }
                         saving = false
                         onSaved(saved)
@@ -372,7 +392,10 @@ internal fun NeighborGiftEditorSheet(
 
     ModalBottomSheet(
         onDismissRequest = { if (!saving) onDismiss() },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { it != SheetValue.Hidden || !saving }
+        ),
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         containerColor = p.cardSurface.c,
         contentColor = p.textPrimary.c
@@ -425,6 +448,7 @@ internal fun NeighborGiftEditorSheet(
                                     size = 12,
                                     bold = active
                                 ) {
+                                    if (saving) return@Pill
                                     neighborId = person.id
                                     error = null
                                 }
@@ -447,14 +471,15 @@ internal fun NeighborGiftEditorSheet(
                                 fill = p.primaryContainer.c,
                                 size = 12,
                                 icon = Symbol.ExpandMore
-                            ) { showDatePicker = true }
-                            Pill("今天", selected = sentOn == todayKey, size = 12) { sentOn = todayKey; error = null }
-                            Pill("昨天", selected = sentOn == yesterdayKey, size = 12) { sentOn = yesterdayKey; error = null }
+                            ) { if (!saving) showDatePicker = true }
+                            Pill("今天", selected = sentOn == todayKey, size = 12) { if (!saving) { sentOn = todayKey; error = null } }
+                            Pill("昨天", selected = sentOn == yesterdayKey, size = 12) { if (!saving) { sentOn = yesterdayKey; error = null } }
                         }
                     }
                 }
                 OutlinedTextField(
                     value = giftName,
+                    readOnly = saving,
                     onValueChange = {
                         giftName = it
                         selectedRef = null
@@ -465,7 +490,7 @@ internal fun NeighborGiftEditorSheet(
                     placeholder = { Label("输入礼物名称或搜索图鉴", 13, p.textSecondary.c) },
                     trailingIcon = if (giftName.isNotEmpty()) {
                         {
-                            IconButton(onClick = {
+                            IconButton(enabled = !saving, onClick = {
                                 giftName = ""
                                 selectedRef = null
                                 error = null
@@ -488,7 +513,7 @@ internal fun NeighborGiftEditorSheet(
                         Box(Modifier.weight(1f)) {
                             ChipStrip {
                                 neighbor.gifts.forEach { name ->
-                                    Pill(name, size = 12) { chooseQuick(name) }
+                                    Pill(name, size = 12) { if (!saving) chooseQuick(name) }
                                 }
                             }
                         }
@@ -548,6 +573,7 @@ internal fun NeighborGiftEditorSheet(
                         items(results, key = { "${it.source}:${it.id}" }) { candidate ->
                             val bound = selectedRef?.source == candidate.source && selectedRef?.id == candidate.id
                             GiftCandidateCard(candidate, bound) {
+                                if (saving) return@GiftCandidateCard
                                 giftName = candidate.name
                                 selectedRef = GiftCatalogRef(candidate.source, candidate.id)
                                 error = null
