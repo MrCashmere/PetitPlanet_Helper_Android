@@ -382,9 +382,12 @@ fun RecordScreen(
                     if (planet.codexTotal > 0 || planet.codexCur >= 0 || planet.codexPercent >= 0 || planet.codexScore >= 0) {
                         val wheatBg = tint(wheatInt)
                         val wheatInk = ink(wheatInt, wheatBg)
+                        val summaryStart = mixColor(p.cardSurface, wheatInt, if (p.dark) .15f else .10f).c
+                        val summaryEnd = mixColor(p.cardSurface, mossInt, if (p.dark) .13f else .08f).c
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                                .background(mixColor(p.cardSurface, p.subtlePillFill, .45f).c)
+                                .background(Brush.horizontalGradient(listOf(summaryStart, summaryEnd)))
+                                .border(1.dp, wheat.copy(alpha = if (p.dark) .24f else .18f), RoundedCornerShape(18.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -431,11 +434,13 @@ fun RecordScreen(
                                 val idx = rowIdx * 2 + colIdx
                                 val accentInt = if (idx % 2 == 0) mossInt else wheatInt
                                 val catTint = tint(accentInt)
-                                val catInk = ink(accentInt, p.cardSurface.c)
+                                val catCardBg = mixColor(p.cardSurface, accentInt, if (p.dark) .14f else .10f).c
+                                val catInk = ink(accentInt, catCardBg)
                                 val catPct = PlanetRecordRepository.collectionPercent(cat.percent, cat.cur, cat.total)
                                 Column(
                                     Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                                        .background(catTint.copy(alpha = if (p.dark) .55f else .65f))
+                                        .background(catCardBg)
+                                        .border(1.dp, accentInt.c.copy(alpha = if (p.dark) .22f else .16f), RoundedCornerShape(18.dp))
                                         .padding(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
@@ -484,7 +489,7 @@ fun RecordScreen(
                                         PlanetWavyProgressBar(
                                             progress = (catPct / 100.0).toFloat(),
                                             activeColor = catInk,
-                                            trackColor = p.subtlePillFill.c,
+                                            trackColor = mixColor(p.cardSurface, accentInt, if (p.dark) .28f else .22f).c,
                                             barHeight = 14.dp
                                         )
                                     }

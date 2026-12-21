@@ -103,7 +103,7 @@ fun LoginScreen(
     var profileHint by remember { mutableStateOf("") }
     var refreshingProfile by remember { mutableStateOf(false) }
     var roles by remember(snapshot.activeKey, snapshot.revision) {
-        mutableStateOf(authRepository.cachedRoles("").orEmpty())
+        mutableStateOf(authRepository.cachedRoles(ExternalApiConfig.planetGameBiz).orEmpty())
     }
     var rolesError by remember { mutableStateOf("") }
     var rolesLoading by remember { mutableStateOf(false) }
@@ -122,7 +122,7 @@ fun LoginScreen(
             rolesError = ""
             val profile = authRepository.enrichSession()
             profileHint = if (profile.ok) "登录态正常" else profile.detail
-            runCatching { authRepository.loadBoundRoles("", force = forceRoles) }
+            runCatching { authRepository.loadBoundRoles(ExternalApiConfig.planetGameBiz, force = forceRoles) }
                 .onSuccess { roles = it }
                 .onFailure { rolesError = it.toMiyousheException().userText }
             rolesLoading = false
@@ -134,7 +134,7 @@ fun LoginScreen(
         if (snapshot.loggedIn && !addingAccount) {
             rolesLoading = true
             rolesError = ""
-            runCatching { authRepository.loadBoundRoles("", force = false) }
+            runCatching { authRepository.loadBoundRoles(ExternalApiConfig.planetGameBiz, force = false) }
                 .onSuccess { roles = it }
                 .onFailure { rolesError = it.toMiyousheException().userText }
             rolesLoading = false
@@ -547,32 +547,32 @@ fun LoginScreen(
             }
 
             item {
+                val planetRoles = remember(roles) {
+                    roles.filter { it.gameBiz == ExternalApiConfig.planetGameBiz }
+                }
                 SolidCard(Modifier.fillMaxWidth(), corners = 24, padding = 14) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Label("已绑定角色", 16, weight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         if (rolesLoading) Label("同步中…", 12, palette.textSecondary.c)
-                        else Label("${roles.size} 个", 12, palette.textSecondary.c)
+                        else Label("${planetRoles.size} 个", 12, palette.textSecondary.c)
                     }
                     when {
-                        rolesError.isNotEmpty() && roles.isEmpty() -> {
+                        rolesError.isNotEmpty() && planetRoles.isEmpty() -> {
                             Label(rolesError, 13, palette.danger.c)
                         }
-                        roles.isEmpty() -> {
-                            Label("暂未读取到绑定角色", 13, palette.textSecondary.c)
+                        planetRoles.isEmpty() -> {
+                            Label("暂未绑定星布谷地角色", 13, palette.textSecondary.c)
                         }
                         else -> {
-                            val sorted = remember(roles) {
-                                roles.sortedByDescending { it.gameBiz == ExternalApiConfig.planetGameBiz }
-                            }
-                            sorted.chunked(2).forEach { pair ->
+                            val accent = palette.pair("74B87A", "8CD492").c
+                            val bg = palette.meadowContainer.c
+                            val columns = if (planetRoles.size == 1) 1 else 2
+                            planetRoles.chunked(columns).forEach { pair ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     pair.forEach { role ->
-                                        val isPlanet = role.gameBiz == ExternalApiConfig.planetGameBiz
-                                        val accent = if (isPlanet) palette.pair("74B87A", "8CD492").c else palette.primary.c
-                                        val bg = if (isPlanet) palette.meadowContainer.c else palette.subtlePillFill.c
                                         Column(
                                             Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(bg)
-                                                .border(1.dp, accent.copy(alpha = if (isPlanet) .45f else .12f), RoundedCornerShape(16.dp))
+                                                .border(1.dp, accent.copy(alpha = .45f), RoundedCornerShape(16.dp))
                                                 .padding(10.dp),
                                             verticalArrangement = Arrangement.spacedBy(3.dp)
                                         ) {
@@ -582,7 +582,7 @@ fun LoginScreen(
                                                 horizontalArrangement = Arrangement.SpaceBetween
                                             ) {
                                                 Text(
-                                                    role.gameName.ifEmpty { if (isPlanet) "星布谷地" else role.gameBiz },
+                                                    role.gameName.ifEmpty { "星布谷地" },
                                                     color = accent,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
@@ -603,7 +603,7 @@ fun LoginScreen(
                                             Label("${role.regionName.ifEmpty { role.region }} · ${role.roleId}", 11, palette.textSecondary.c, mono = true)
                                         }
                                     }
-                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                    if (columns == 2 && pair.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
                         }
