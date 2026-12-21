@@ -77,10 +77,10 @@ data class ExpressiveTokens(
         val colors = when (label) {
             "蓝","蓝品","优质" -> pair("17647D","9DDBED") to pair("2182A0","74CCE6")
             "紫","紫品","珍稀" -> pair("6A3DE8","CDB6FF") to pair("7B4DFF","B794FF")
-            "金","金品","特等" -> pair(if (label == "特等") "855100" else "B36B00","FFD080") to pair("D98A00","FFB74D")
+            "金","金品","特等","奇迹" -> pair(if (label == "特等") "855100" else "B36B00","FFD080") to pair("D98A00","FFB74D")
             else -> return textSecondary to subtlePillFill
         }
-        return colors.first to alpha(colors.second, if (dark) .20f else if (label in listOf("金","金品","特等")) .14f else .12f)
+        return colors.first to alpha(colors.second, if (dark) .20f else if (label in listOf("金","金品","特等","奇迹")) .14f else .12f)
     }
 }
 

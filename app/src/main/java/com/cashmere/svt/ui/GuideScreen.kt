@@ -93,7 +93,7 @@ fun GuideScreen(chrome: Chrome,guides: GuidebookState,appliance: String,initialI
         } }
         item { ChipStrip {
             val activeQuality=if (catalog) filter.quality else filter.recipeQuality
-            listOf("全部品质","普通","蓝品","紫品","金品").forEach { Pill(it,activeQuality==it) { update(filter.copy(quality=it)) } }
+            listOf("全部品质","普通","蓝品","紫品","金品","奇迹").forEach { Pill(it,activeQuality==it) { update(filter.copy(quality=it)) } }
             Pill(if (catalog) "仅看套装" else "仅看特效",filter.special) { update(filter.copy(special=!filter.special)) }
         } }
         if (!catalog) item { Choices(listOf("全部档位")+tiers,filter.tier) { update(filter.copy(tier=it)) } }

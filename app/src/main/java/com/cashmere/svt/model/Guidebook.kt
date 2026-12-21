@@ -77,32 +77,85 @@ data class Recipe(
     }
 }
 
-// 种植与采集资料沿用同一份图鉴。部分采摘物只有物品 ID，部分变种共用收藏编号，跳转始终按 id。
+// 种植、采集与家具资料沿用同一份图鉴。部分采摘物只有物品 ID，部分变种共用收藏编号，跳转始终按 id。
+data class CraftIngredient(val id: String = "", val name: String, val qty: Int)
+
 data class CatalogItem(
     override val id: String, override val name: String, override val category: String,
     override val quality: String, override val tags: List<String>, val group: String,
     val scope: String, val nameEn: String, val scientificName: String, val collection: String,
     val number: String, val sourceId: String, val size: String, val sets: List<String>,
     val collectionPoints: Int? = null, val obtainSource: String = "", val stamina: Int? = null,
-    val sellPrice: Int? = null, val description: String = ""
+    val sellPrice: Int? = null, val description: String = "", val footprint: String = "",
+    val colors: List<String> = emptyList(), val materials: List<String> = emptyList(),
+    val dyeable: Boolean = false, val availability: String = "", val activity: String = "",
+    val neighbor: String = "", val buyPrice: Int? = null, val codexStatus: String = "",
+    val recipe: List<CraftIngredient> = emptyList(),
+    val craftStation: String = "", val recipeCard: String = "", val recipeCardSource: String = ""
 ) : GuideEntry {
     val searchText by lazy(LazyThreadSafetyMode.NONE) {
         (listOf(name, nameEn, scientificName, group, category, collection, number, sourceId, quality, scope, obtainSource,
-            description) + tags + sets)
+            description, footprint, availability, activity, neighbor, codexStatus, craftStation, recipeCard,
+            recipeCardSource) +
+            colors + materials + recipe.flatMap { listOf(it.name, "${it.name} ×${it.qty}") } + tags + sets +
+            listOf(if (dyeable) "可染色" else "", recipeText))
         .joinToString(" ").lowercase()
     }
     override val meta get() = listOf(scope, group, category).filter(String::isNotBlank).joinToString(" · ")
-    val info get() = listOf("英文名" to nameEn, "学名" to scientificName, "收录范围" to scope, "分类" to "$group · $category",
-        "分组" to collection.takeUnless { it == category }.orEmpty(), "编号" to number.ifEmpty { if (sourceId.isEmpty()) "未标注" else "" },
-        "ID" to sourceId.takeUnless { it == number }.orEmpty(), "品质" to quality.ifEmpty { "未标注" },
-        "尺寸" to size, "收藏积分" to collectionPoints?.toString().orEmpty(), "获取途径" to obtainSource,
-        "恢复力气" to stamina?.toString().orEmpty(), "售价" to sellPrice?.toString().orEmpty(),
-        "套装" to sets.joinToString("、")).filter { it.second.isNotEmpty() }
+    val recipeText get() = when {
+        recipe.isNotEmpty() -> "${craftStation.ifEmpty { "手工图桌" }}：" +
+            recipe.joinToString("、") { "${it.name} ×${it.qty}" }
+        group == "家具" -> "不可制作"
+        else -> ""
+    }
+    val info get() = buildList {
+        fun addIf(label: String, value: String) { if (value.isNotEmpty()) add(label to value) }
+        addIf("英文名", nameEn)
+        addIf("学名", scientificName)
+        addIf("收录范围", scope)
+        addIf("分类", "$group · $category")
+        addIf("分组", collection.takeUnless { it == category }.orEmpty())
+        addIf("编号", number.ifEmpty { if (sourceId.isEmpty()) "未标注" else "" })
+        addIf("ID", sourceId.takeUnless { it == number }.orEmpty())
+        addIf("品质", quality.ifEmpty { "未标注" })
+        addIf("尺寸", this@CatalogItem.size)
+        addIf("占地尺寸", footprint)
+        addIf("颜色", colors.joinToString("、"))
+        addIf("材质", materials.joinToString("、"))
+        addIf("常驻/限时", availability)
+        addIf("相关活动", activity)
+        addIf("相关友邻", neighbor)
+        if (dyeable) add("染色" to "可染色")
+        addIf("万象收藏", codexStatus)
+        addIf("收藏积分", collectionPoints?.toString().orEmpty())
+        addIf("获取途径", obtainSource)
+        if (group == "家具") {
+            add("制作方式" to recipeText)
+            if (recipe.isNotEmpty()) {
+                addIf("创想卡", recipeCard)
+                addIf("创想卡来源", recipeCardSource)
+            }
+        }
+        addIf("恢复力气", stamina?.toString().orEmpty())
+        addIf("购买价", buyPrice?.toString().orEmpty())
+        addIf("售价", sellPrice?.toString().orEmpty())
+        addIf("套装", sets.joinToString("、"))
+    }
     override val copyText get() = listOf(name, nameEn, scientificName, scope, group, category,
         collection.takeUnless { it == category }.orEmpty(),
         "编号 $number".takeIf { number.isNotEmpty() }.orEmpty(), "ID $sourceId".takeIf { sourceId.isNotEmpty() }.orEmpty(),
-        quality, size, collectionPoints?.let { "收藏积分 $it" }.orEmpty(), obtainSource, description,
-        stamina?.let { "${it}力气" }.orEmpty(), sellPrice?.let { "售价 $it" }.orEmpty(),
+        quality, size, footprint.takeIf { it.isNotEmpty() }?.let { "占地尺寸 $it" }.orEmpty(),
+        colors.takeIf { it.isNotEmpty() }?.let { "颜色 " + it.joinToString("、") }.orEmpty(),
+        materials.takeIf { it.isNotEmpty() }?.let { "材质 " + it.joinToString("、") }.orEmpty(),
+        availability.takeIf { it.isNotEmpty() }?.let { "常驻/限时 $it" }.orEmpty(),
+        activity.takeIf { it.isNotEmpty() }?.let { "活动 $it" }.orEmpty(),
+        neighbor.takeIf { it.isNotEmpty() }?.let { "相关友邻 $it" }.orEmpty(),
+        if (dyeable) "可染色" else "", codexStatus.takeIf { it.isNotEmpty() }?.let { "万象收藏 $it" }.orEmpty(),
+        recipeText.takeIf { it.isNotEmpty() }?.let { "制作方式 $it" }.orEmpty(), recipeCard,
+        recipeCardSource.takeIf { it.isNotEmpty() }?.let { "创想卡来源 $it" }.orEmpty(),
+        collectionPoints?.let { "收藏积分 $it" }.orEmpty(), obtainSource, description,
+        stamina?.let { "${it}力气" }.orEmpty(), buyPrice?.let { "购买价 $it" }.orEmpty(),
+        sellPrice?.let { "售价 $it" }.orEmpty(),
         sets.joinToString("、"), tags.joinToString("、")).filter(String::isNotEmpty).joinToString("｜")
 }
 
@@ -269,6 +322,26 @@ private fun JsonReader.sizeRange(): String {
 
 private fun JsonReader.nonNegativeInt() = text().toIntOrNull()?.takeIf { it >= 0 }
 
+private fun JsonReader.bool(): Boolean = when (peek()) {
+    JsonToken.BOOLEAN -> nextBoolean()
+    JsonToken.STRING, JsonToken.NUMBER -> text().equals("true", ignoreCase = true)
+    else -> { skipValue(); false }
+}
+
+private fun JsonReader.craftIngredient(): CraftIngredient? {
+    if (peek() != JsonToken.BEGIN_OBJECT) { skipValue(); return null }
+    var id = ""
+    var name = ""
+    var qty = 0
+    fields { when (it) {
+        "id" -> id = text()
+        "name" -> name = text()
+        "qty" -> qty = nonNegativeInt() ?: 0
+        else -> skipValue()
+    } }
+    return name.takeIf { it.isNotEmpty() && qty > 0 }?.let { CraftIngredient(id, it, qty) }
+}
+
 private fun JsonReader.catalogItem(): CatalogItem {
     var id = ""
     var name = ""
@@ -287,6 +360,19 @@ private fun JsonReader.catalogItem(): CatalogItem {
     var description = ""
     var stamina: Int? = null
     var sellPrice: Int? = null
+    var buyPrice: Int? = null
+    var footprint = ""
+    var colors = emptyList<String>()
+    var materials = emptyList<String>()
+    var dyeable = false
+    var availability = ""
+    var activity = ""
+    var neighbor = ""
+    var codexStatus = ""
+    var recipe = emptyList<CraftIngredient>()
+    var craftStation = ""
+    var recipeCard = ""
+    var recipeCardSource = ""
     var tags = emptyList<String>()
     var sets = emptyList<String>()
     fields { when (it) {
@@ -306,13 +392,28 @@ private fun JsonReader.catalogItem(): CatalogItem {
         "description" -> description = text()
         "stamina" -> stamina = nonNegativeInt()
         "sellPrice" -> sellPrice = nonNegativeInt()
+        "buyPrice" -> buyPrice = nonNegativeInt()
+        "footprint" -> footprint = text()
+        "colors" -> colors = strings()
+        "materials" -> materials = strings()
+        "dyeable" -> dyeable = bool()
+        "availability" -> availability = text()
+        "activity" -> activity = text()
+        "neighbor" -> neighbor = text()
+        "codexStatus" -> codexStatus = text()
+        "recipe" -> recipe = list { craftIngredient() }
+        "craftStation" -> craftStation = text()
+        "recipeCard" -> recipeCard = text()
+        "recipeCardSource" -> recipeCardSource = text()
         "sizeRange" -> size = sizeRange()
         "tags" -> tags = strings()
         "sets" -> sets = strings()
         else -> skipValue()
     } }
     return CatalogItem(id, name, category, quality, tags, group, scope, nameEn, scientificName, collection,
-        number, sourceId, size, sets, collectionPoints, obtainSource, stamina, sellPrice, description)
+        number, sourceId, size, sets, collectionPoints, obtainSource, stamina, sellPrice, description, footprint,
+        colors, materials, dyeable, availability, activity, neighbor, buyPrice, codexStatus, recipe, craftStation,
+        recipeCard, recipeCardSource)
 }
 
 fun readCatalog(reader: Reader): List<CatalogItem> {

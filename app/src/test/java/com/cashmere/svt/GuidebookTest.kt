@@ -18,11 +18,11 @@ class GuidebookTest {
     }
     @Test fun bundledBytesMatchHarmony() {
         assertEquals("b222c1be92b25419a8e22037fcbc745ebae246959c9ba0ba621b18578f96269d",sha(File(assets,"planet-recipes.json").readBytes()))
-        assertEquals("cf5a7f228ba61b7139fefc5729050fbbc1dc5aa103bb5667577a01176b652483",sha(File(assets,"planet-catalog.json").readBytes()))
+        assertEquals("e1808c7fafffe59a0511f41febc93e7de2137b3e9f3af732c99e85a19b6c0bf8",sha(File(assets,"planet-catalog.json").readBytes()))
     }
     @Test fun streamingReaderPreservesEveryRecordAndItsOrder() {
         assertEquals("2d5afc760801060cafd689380841c868fe7718ed11a244d25ecf1558dee7c910", digest(book.recipes.map { it.toString() }))
-        assertEquals("e9f8ea3fff293ec6d09707de78c75ff24b224cba671ba19779262af0657e6d82", digest(book.catalog.map { it.toString() }))
+        assertEquals("6d43e9ad1d4bf68fb47bd4d836b929118eb4d6ad672107f97abfb6916667ddf1", digest(book.catalog.map { it.toString() }))
     }
     @Test fun searchIndexesAreDeferredUntilFirstTextQueryThenReused() {
         val tags = mutableListOf<String>()
@@ -56,6 +56,21 @@ class GuidebookTest {
         assertEquals("0", info["恢复力气"])
         assertFalse("售价" in info || "收藏积分" in info || "编号" in info)
         assertEquals("ID 30220｜采摘｜0力气", item.copyText)
+    }
+    @Test fun streamingReaderParsesFurnitureRecipeAndBwikiFields() {
+        val item = readCatalog("""{"version":"1","items":[{"id":"furniture-1","name":"手工图桌","group":"家具",
+            "tags":["手工图桌制作"],"recipe":[{"id":30104,"name":"碎木","qty":5},{"name":"","qty":2},
+            {"name":"碎石","qty":0}],"colors":["棕色"],"materials":["金属","木制"],"dyeable":true,
+            "footprint":"2×1","buyPrice":680,"sellPrice":12,"availability":"常驻","codexStatus":"已收录",
+            "craftStation":"手工图桌","recipeCard":"创想卡：手工图桌","recipeCardSource":"完成相关备忘事项"}]}""".reader()).single()
+        assertEquals(listOf(CraftIngredient("30104", "碎木", 5)), item.recipe)
+        assertEquals("手工图桌：碎木 ×5", item.recipeText)
+        assertEquals(listOf("棕色"), item.colors)
+        assertEquals(listOf("金属", "木制"), item.materials)
+        assertEquals("2×1", item.info.toMap()["占地尺寸"])
+        assertEquals("手工图桌：碎木 ×5", item.info.toMap()["制作方式"])
+        assertEquals("680", item.info.toMap()["购买价"])
+        assertTrue(item.copyText.contains("制作方式 手工图桌：碎木 ×5｜创想卡：手工图桌｜创想卡来源 完成相关备忘事项"))
     }
     @Test fun recipesAreUniqueAndSpecialOutcomesHaveNoFixedSlots() {
         assertEquals(164,book.recipes.size)
@@ -127,9 +142,9 @@ class GuidebookTest {
         assertEquals(listOf(Ingredient("牛奶","普通")),item.ingredients)
     }
     @Test fun catalogCountsScopeAndIds() {
-        assertEquals(2515,book.catalog.size); assertEquals(2515,book.catalog.distinctBy { it.id }.size)
-        assertEquals(2307,book.publicCount); assertEquals(2307,GuideFilter().catalog(book.catalog).size)
-        assertEquals(2515,GuideFilter(expanded=true).catalog(book.catalog).size)
+        assertEquals(2573,book.catalog.size); assertEquals(2573,book.catalog.distinctBy { it.id }.size)
+        assertEquals(2350,book.publicCount); assertEquals(2350,GuideFilter().catalog(book.catalog).size)
+        assertEquals(2573,GuideFilter(expanded=true).catalog(book.catalog).size)
         assertEquals(catalogGroups.drop(1).toSet(),book.catalog.map { it.group }.toSet())
     }
     @Test fun plantingCategoriesTagsAndRelatedItems() {
@@ -216,6 +231,50 @@ class GuidebookTest {
         assertEquals("蓝品", ginkgoWood.quality)
         assertEquals("5", ginkgoWood.info.toMap()["售价"])
         assertTrue(ginkgoWood.description.isNotEmpty())
+    }
+    @Test fun furnitureDetailsRecipesAndSearchWork() {
+        val filter=GuideFilter(group="家具")
+        val rows=filter.catalog(book.catalog)
+        assertEquals(996,rows.size)
+        assertEquals(1030,filter.copy(expanded=true).catalog(book.catalog).size)
+        assertEquals(mapOf("起居" to 229, "装饰物" to 337, "功能家具" to 134, "硬装" to 110, "绿植" to 71,
+            "户外布设" to 77, "其他" to 38), rows.groupingBy { it.category }.eachCount())
+        assertEquals(294,filter.copy(tag="手工图桌制作").catalog(book.catalog).size)
+        assertEquals(306,filter.copy(expanded=true,tag="手工图桌制作").catalog(book.catalog).size)
+        assertEquals(102,filter.copy(tag="可染色").catalog(book.catalog).size)
+        assertEquals(78,filter.copy(tag="限时").catalog(book.catalog).size)
+        assertEquals(16,filter.copy(expanded=true,tag="万象收藏未收录").catalog(book.catalog).size)
+        assertEquals(43,rows.flatMap { it.sets }.distinct().size)
+
+        val diy=rows.single { it.id=="furniture-1101" }
+        val info=diy.info.toMap()
+        assertEquals("普通",info["品质"])
+        assertEquals("2×1",info["占地尺寸"])
+        assertEquals("棕色",info["颜色"])
+        assertEquals("金属、木制",info["材质"])
+        assertEquals("常驻",info["常驻/限时"])
+        assertEquals("已收录",info["万象收藏"])
+        assertEquals("手工图桌：碎木 ×5",info["制作方式"])
+        assertEquals("创想卡：手工图桌",info["创想卡"])
+        assertEquals("完成相关备忘事项",info["创想卡来源"])
+        assertEquals("鹤玉",rows.single { it.name=="不知寒梅案几" }.info.toMap()["相关友邻"])
+        assertTrue(GuideFilter(group="家具",keyword="碎木").catalog(book.catalog).any { it.id=="furniture-1101" })
+        assertTrue(GuideFilter(group="家具",keyword="鹤玉").catalog(book.catalog).any { it.name=="不知寒梅案几" })
+        assertTrue(diy.copyText.contains("制作方式 手工图桌：碎木 ×5｜创想卡：手工图桌｜创想卡来源 完成相关备忘事项"))
+
+        val butterfly=GuideFilter(group="家具",expanded=true,keyword="红裙伪珍蛱蝶").catalog(book.catalog).single()
+        assertEquals("鹤顶粉蝶挂画",butterfly.name)
+        assertEquals("扩展",butterfly.scope)
+        assertEquals("未收录",butterfly.info.toMap()["万象收藏"])
+        assertTrue("万象收藏未收录" in butterfly.tags)
+        assertEquals("手工图桌：红裙伪珍蛱蝶 ×1、寒松木 ×5",butterfly.info.toMap()["制作方式"])
+        assertTrue(butterfly.copyText.contains("制作方式 手工图桌：红裙伪珍蛱蝶 ×1、寒松木 ×5"))
+
+        val sofa=rows.single { it.name=="星礼雪盖沙发" }
+        assertEquals("限时",sofa.info.toMap()["常驻/限时"])
+        assertEquals("叮铃！星礼节来临",sofa.info.toMap()["相关活动"])
+        assertEquals("不可制作",sofa.info.toMap()["制作方式"])
+        assertEquals(listOf("星礼之夜"),sofa.sets)
     }
     @Test fun catalogIndexesScientificEnglishIdsAndTags() {
         val first=book.catalog.first()
