@@ -1,11 +1,13 @@
 /**
- * 友邻送礼历史存储：使用独立 DataStore 键，新增、编辑、删除与撤销均通过原子 edit 落盘后再返回成功。
+ * 友邻送礼历史存储：使用独立 DataStore 文件，新增、编辑、删除与撤销均通过原子 edit 落盘后再返回成功。
  * 送礼历史与现有友邻标记隔离；写入失败时不更新界面或撤销目标；撤销仅恢复指定 ID，且不覆盖期间的其他写入。
  */
 package com.cashmere.svt.store
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -28,10 +31,38 @@ sealed interface GiftHistoryState {
     data class Failed(val message: String) : GiftHistoryState
 }
 
-class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
-    constructor(context: Context) : this(context.preferences)
+private val historyKey = stringPreferencesKey("neighbor_gift_history_v1")
+private val Context.giftPreferences by preferencesDataStore(
+    name = "star_valley_neighbor_history",
+    produceMigrations = { context -> listOf(GiftHistoryMigration(context.preferences)) }
+)
 
-    private val historyKey = stringPreferencesKey("neighbor_gift_history_v1")
+// 原样复制，保留未知字段及异常数据。DataStore 在目标落盘后才调用 cleanUp。
+// 若进程在两步之间退出，重试时只清理内容一致的副本，不覆盖新文件或变动过的源数据。
+internal class GiftHistoryMigration(private val legacy: DataStore<Preferences>) : DataMigration<Preferences> {
+    private var snapshot: String? = null
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean {
+        val raw = legacy.data.first()[historyKey]
+        snapshot = raw
+        return raw != null && (currentData[historyKey] == null || currentData[historyKey] == raw)
+    }
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val raw = checkNotNull(snapshot)
+        return currentData.toMutablePreferences().apply { this[historyKey] = raw }
+    }
+
+    override suspend fun cleanUp() {
+        val raw = checkNotNull(snapshot)
+        legacy.edit { if (it[historyKey] == raw) it.remove(historyKey) }
+        snapshot = null
+    }
+}
+
+class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.giftPreferences)
+
     private val refreshSignal = MutableStateFlow(0L)
 
     private fun parseGiftHistoryState(raw: String?): GiftHistoryState = try {

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import com.cashmere.svt.model.GiftHistoryException
+import com.cashmere.svt.store.GiftHistoryMigration
 import com.cashmere.svt.store.GiftHistoryState
 import com.cashmere.svt.store.NeighborGiftHistoryStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,38 @@ class NeighborGiftStoreTest {
         override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
             return transform(current.value).also { current.value = it }
         }
+    }
+
+    @Test fun migrationOnlyCleansMatchingHistoryAfterCommitAndPreservesSettings() = runBlocking {
+        val key = stringPreferencesKey("neighbor_gift_history_v1")
+        val accent = stringPreferencesKey("accent_key")
+        val legacy = MemoryStore(preferencesOf(key to "raw", accent to "rose"), failures = 1)
+        val migration = GiftHistoryMigration(legacy)
+        assertTrue(runCatching { migration.shouldMigrate(emptyPreferences()) }.exceptionOrNull() is IOException)
+        assertTrue(migration.shouldMigrate(emptyPreferences()))
+        val copied = migration.migrate(emptyPreferences())
+        assertEquals("raw", copied[key])
+        assertNull(copied[accent])
+        assertEquals("raw", legacy.current.value[key])
+        val retry = GiftHistoryMigration(legacy)
+        assertTrue(retry.shouldMigrate(copied))
+        assertEquals(copied, retry.migrate(copied))
+        retry.cleanUp()
+        assertFalse(retry.shouldMigrate(copied))
+        assertEquals(preferencesOf(accent to "rose"), legacy.current.value)
+    }
+
+    @Test fun migrationPreservesBothFilesOnConflictingOrConcurrentChanges() = runBlocking {
+        val key = stringPreferencesKey("neighbor_gift_history_v1")
+        val legacy = MemoryStore(preferencesOf(key to "old"))
+        val migration = GiftHistoryMigration(legacy)
+        assertFalse(migration.shouldMigrate(preferencesOf(key to "new")))
+        assertTrue(migration.shouldMigrate(emptyPreferences()))
+        val copied = migration.migrate(emptyPreferences())
+        legacy.current.value = preferencesOf(key to "changed")
+        migration.cleanUp()
+        assertEquals("changed", legacy.current.value[key])
+        assertEquals("old", copied[key])
     }
 
     @Test fun oneSubscriptionReceivesWritesAfterReadError() = runBlocking {

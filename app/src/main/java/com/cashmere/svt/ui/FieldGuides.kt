@@ -82,7 +82,7 @@ internal val CdkConfirmRequestSaver: Saver<CdkConfirmRequest?, Any> = Saver(
 @Composable
 fun PlanetCodesPane(
     chrome: Chrome,
-    used: Set<String>,
+    used: Set<String>?,
     initial: String,
     actions: Actions,
     accountSnapshot: AccountSnapshot,
@@ -199,7 +199,7 @@ fun PlanetCodesPane(
         cdkSession.startBatch(accountKey, role, codeList)
     }
 
-    val rows = filterCodes(region, filter, focus, used)
+    val rows = filterCodes(region, filter, focus, used.orEmpty())
     val parsedBatchCodes = if (batchRunning) batchQueue else remember(batchInput) { splitCdkBatch(batchInput) }
     fun top() { scope.launch { chrome.state.scrollToItem(0) } }
 
@@ -258,8 +258,8 @@ fun PlanetCodesPane(
 
         when (topTab) {
             "已知兑换码" -> {
-                item { Choices(listOf(ALL, "国服", "国际服"), region) { region = it; top() } }
-                item { Choices(listOf(ALL, "长期有效", "限时礼包", "未标记"), filter) { filter = it; top() } }
+                item { Choices(listOf(ALL, "国服", "国际服"), region) { region = it; focus = ""; top() } }
+                item { Choices(listOf(ALL, "长期有效", "限时礼包", "未标记"), filter) { filter = it; focus = ""; top() } }
                 item {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -271,21 +271,21 @@ fun PlanetCodesPane(
                         if (focus.isNotEmpty()) Pill(focus, icon = Symbol.Close) { focus = "" }
                         Pill("填入批量", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, size = 12) {
                             if (batchQueue.isNotEmpty()) return@Pill
-                            val cnUnused = rows.filter { it.region == "国服" && it.code !in used }.map { it.code }
+                            val cnUnused = unusedDomesticCodes(rows, used) ?: return@Pill
                             if (cnUnused.isEmpty()) {
                                 Toast.makeText(context, "当前列表没有未用的国服码", Toast.LENGTH_SHORT).show()
                             } else {
-                                batchInput = cnUnused.joinToString("\n")
+                                batchInput = cnUnused
                                 topTab = "批量兑换"
                                 top()
                             }
                         }
-                        MorphingCopyButton("复制未用") { copy(unusedCodeText(rows, used), "已复制") }
+                        MorphingCopyButton("复制未用") { used != null && copy(unusedCodeText(rows, used), "已复制") }
                     }
                 }
                 if (rows.isEmpty()) item { Label("没有匹配结果", 14, palette.textSecondary.c) }
                 items(rows, key = { it.code }) { row ->
-                    val marked = row.code in used
+                    val marked = row.code in used.orEmpty()
                     val opacity by animateFloatAsState(if (marked) .72f else 1f, M3EMotion.defaultEffects(), label = "usedCode")
                     val receipt = inlineResults[row.code]
                     val isCn = row.region == "国服"
@@ -428,7 +428,7 @@ fun PlanetCodesPane(
                             }
                             Pill("填入未用国服码", size = 12) {
                                 if (batchQueue.isEmpty()) {
-                                    batchInput = codes.filter { it.region == "国服" && it.code !in used }.joinToString("\n") { it.code }
+                                    batchInput = unusedDomesticCodes(codes, used) ?: return@Pill
                                 }
                             }
                             Label("已解析 ${parsedBatchCodes.size} 个", 12, palette.textSecondary.c)
@@ -562,8 +562,8 @@ fun FlowersScreen(chrome: Chrome,initial: String) {
         val crosses=flower.recipesFor(query)
         if ((species==ALL || species==flower.name) && crosses.isNotEmpty()) flower to crosses else null
     }
-    ScreenFrame(chrome,TabOptions(listOf(ALL,"禾夏","塔法","沐雪季","其他"),region) { region=it; species=ALL; top() },
-        TabOptions(listOf(ALL)+regional.map { it.name },species) { species=it; top() },search={ searching=true },covered=searching,
+    ScreenFrame(chrome,TabOptions(listOf(ALL,"禾夏","塔法","沐雪季","其他"),region) { region=it; species=ALL; query=""; top() },
+        TabOptions(listOf(ALL)+regional.map { it.name },species) { species=it; query=""; top() },search={ searching=true },covered=searching,
         overlay={ SearchContainer(searching) { SearchOverlay("搜索花卉","花卉、亲本或目标花色",query,close={ searching=false },
             results={ q,_ -> buildList {
                 flowers.forEach { f ->
@@ -750,7 +750,7 @@ fun NeighborsScreen(
         }
     }
     Box(Modifier.fillMaxSize()) {
-        ScreenFrame(chrome,TabOptions(listOf(ALL,"初始","禾夏","塔法","沐雪季"),region) { region=it; top() },
+        ScreenFrame(chrome,TabOptions(listOf(ALL,"初始","禾夏","塔法","沐雪季"),region) { region=it; query=""; top() },
             search={ searching=true },covered=searching || editor!=null,rowSpacing=3.dp,overlay={
                 if (!searching && editor==null) {
                     val preferred=rows.lastOrNull(::isExpanded) ?: rows.firstOrNull() ?: neighbors.first()

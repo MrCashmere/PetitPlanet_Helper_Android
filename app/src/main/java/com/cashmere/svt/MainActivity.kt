@@ -73,11 +73,10 @@ class MainActivity : ComponentActivity() {
             val persisted by vm.store.records.collectAsStateWithLifecycle(initialValue = null)
             val records = persisted ?: remember { Records() }
             val guides by GuidebookRepository.state.collectAsStateWithLifecycle()
-            val giftHistory by vm.historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
             val accountSnapshot by vm.accountStore.snapshot.collectAsStateWithLifecycle()
             ValleyTheme(records.accent, preferencesLoaded = persisted != null) {
                 ValleyApp(
-                    guides, records, giftHistory, accountSnapshot,
+                    guides, records, persisted != null, vm.historyStore, accountSnapshot,
                     vm.authRepository, vm.recordRepository, vm.cdkSession, vm.actions
                 ) { GuidebookRepository.preload(applicationContext) }
             }
@@ -115,7 +114,8 @@ private fun <T> screenExit() = tween<T>(150, easing = CubicBezierEasing(0.3f, 0f
 private fun ValleyApp(
     guides: GuidebookState,
     records: Records,
-    giftHistory: GiftHistoryState,
+    recordsLoaded: Boolean,
+    historyStore: NeighborGiftHistoryStore,
     accountSnapshot: AccountSnapshot,
     authRepository: AuthRepository,
     recordRepository: PlanetRecordRepository,
@@ -187,11 +187,14 @@ private fun ValleyApp(
                         )
                         Page.ABOUT -> AboutScreen(chrome, guides.book, guides.ready, records)
                         Page.CODES -> PlanetCodesPane(
-                            chrome, records.used, screen.lookup, actions,
+                            chrome, records.used.takeIf { recordsLoaded }, screen.lookup, actions,
                             accountSnapshot, authRepository, cdkSession
                         ) { open(Page.LOGIN, "", ALL) }
                         Page.FLOWERS -> FlowersScreen(chrome, screen.lookup)
-                        Page.NEIGHBORS -> NeighborsScreen(chrome, screen.lookup, records, guides, giftHistory, actions, neighborsUiState)
+                        Page.NEIGHBORS -> {
+                            val history by historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
+                            NeighborsScreen(chrome, screen.lookup, records, guides, history, actions, neighborsUiState)
+                        }
                         Page.CATALOG, Page.RECIPES -> GuideScreen(chrome, guides, screen.appliance, screen.lookup, records.thickness, actions, retry)
                         Page.LOGIN -> LoginScreen(chrome, accountSnapshot, authRepository) { open(Page.RECORD, "", ALL) }
                         Page.RECORD -> RecordScreen(chrome, accountSnapshot, authRepository, recordRepository) { open(Page.LOGIN, "", ALL) }

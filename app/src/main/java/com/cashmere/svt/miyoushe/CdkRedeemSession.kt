@@ -267,8 +267,8 @@ class CdkRedeemSession(
                 pasteBusy = false,
                 batchQueue = emptyList(),
                 batchActiveCode = "",
-                batchWaitMsLeft = 0L,
-                batchResults = emptyMap()
+                // 切页取消尚未完成的任务。与草稿对应的最后一批回执保留到下次提交或切换账号/角色。
+                batchWaitMsLeft = 0L
             )
         }
     }

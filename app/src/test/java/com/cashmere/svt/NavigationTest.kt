@@ -28,6 +28,17 @@ class NavigationTest {
         assertTrue(hits.any { it.key==item.id })
         assertFalse(GuideFilter().catalog(book.catalog).any { it.id==item.id })
     }
+    @Test fun automaticDraftWaitsForUsedCodesAndPreservesExistingText() {
+        var draft = "manual"
+        fun fill(used: Set<String>?) { draft = unusedDomesticCodes(codes, used) ?: return }
+        fill(null)
+        assertEquals("manual", draft)
+        fill(setOf(codes.first().code))
+        assertEquals(14, draft.lines().size)
+        assertFalse(codes.first().code in draft.lines())
+        fill(emptySet())
+        assertEquals(15, draft.lines().size)
+    }
     @Test fun copyUnusedKeepsExactCaseAndNewlineOrder() {
         val rows=filterCodes("国服","长期有效","",emptySet())
         val text=unusedCodeText(rows,setOf(rows[1].code))

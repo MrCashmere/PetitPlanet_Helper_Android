@@ -333,6 +333,11 @@ class MiyousheFeatureTest {
             assertEquals(setOf("CODE_A", "CODE_B", "CODE_C"), session.state.value.batchResults.keys)
             assertEquals(listOf("CODE_A", "CODE_C"), marked)
 
+            val completed = session.state.value.batchResults
+            session.onPaneDisposed(false)
+            session.syncContext(true, "acc1", roleKey)
+            assertEquals(completed, session.state.value.batchResults)
+            assertEquals(3, calls.size)
             session.syncContext(true, "acc1", "cn_1:20002")
             assertTrue(session.state.value.batchResults.isEmpty())
 
@@ -435,6 +440,9 @@ class MiyousheFeatureTest {
             assertFalse(session.state.value.batchRunning)
             assertTrue(session.state.value.batchQueue.isEmpty())
             assertEquals(listOf("CODE_1", "CODE_2"), calls)
+            session.syncContext(true, "acc1", roleKey)
+            assertEquals(setOf("CODE_1"), session.state.value.batchResults.keys)
+            session.syncContext(true, "acc2", roleKey)
             assertTrue(session.state.value.batchResults.isEmpty())
         } finally {
             vmScope.cancel()
