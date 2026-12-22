@@ -15,7 +15,7 @@ fun globalHits(book: Guidebook,query: String,domain: String): List<Hit> {
     fun includes(page: Page) = domain==ALL || domain==page.domain
     return buildList {
         if (includes(Page.RECIPES)) GuideFilter(keyword=q).recipes(book.recipes).forEach { add(Hit(Page.RECIPES,it.name,it.id,it.tier.ifEmpty { it.category })) }
-        if (includes(Page.CATALOG)) GuideFilter(keyword=q,expanded=true).catalog(book.catalog).forEach { add(Hit(Page.CATALOG,it.name,it.id,it.group)) }
+        if (includes(Page.CATALOG)) GuideFilter(keyword=q,expanded=true).catalog(book.catalog).forEach { add(Hit(Page.CATALOG,it.name,it.id,book.searchDetail(it))) }
         if (includes(Page.FLOWERS)) flowers.forEach { f ->
             if (q in f.name || q in f.region) add(Hit(Page.FLOWERS,f.name,f.name))
             else f.recipesFor(q).forEach { cross -> val name=f.fullName(cross.result); add(Hit(Page.FLOWERS,name,name)) }

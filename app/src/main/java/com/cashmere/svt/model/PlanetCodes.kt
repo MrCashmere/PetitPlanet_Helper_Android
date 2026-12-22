@@ -19,9 +19,9 @@ fun filterCodes(region: String, filter: String, focus: String, used: Set<String>
 fun unusedCodeText(rows: List<PlanetCode>,used: Set<String>) =
     rows.filterNot { it.code in used }.joinToString("\n") { it.code }
 
-// null 表示首次读取尚未成功，不能当作空集合覆盖已有草稿或剪贴板。
+// 未能读到标记或没有可填入的码时，保留用户草稿。
 fun unusedDomesticCodes(rows: List<PlanetCode>, used: Set<String>?): String? =
-    used?.let { unusedCodeText(rows.filter { it.region == "国服" }, it) }
+    used?.let { unusedCodeText(rows.filter { it.region == "国服" }, it).ifEmpty { null } }
 
 val codes = listOf(
     PlanetCode("XBGDGOGO", "奇物海哨*5", "冬日赠礼", "至 2027.01.05", "国服"),

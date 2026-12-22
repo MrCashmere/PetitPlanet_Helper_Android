@@ -216,6 +216,12 @@ data class GuideFilter(
 }
 
 data class Guidebook(val recipes: List<Recipe>, val catalog: List<CatalogItem>) {
+    private val duplicateNames by lazy {
+        catalog.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
+    }
+    fun searchDetail(item: CatalogItem): String =
+        if (item.name in duplicateNames && item.scope.isNotBlank()) "${item.group} · ${item.scope}" else item.group
+
     val publicCount = catalog.count { it.scope == "公测" }
     fun related(recipe: Recipe) = recipe.ingredients.asSequence().flatMap { ingredient ->
         recipes.asSequence().filter { it.id != recipe.id && it.sharesSlot(ingredient) }.take(4)

@@ -98,9 +98,10 @@ class Actions(
     private val scope: CoroutineScope,
     private val reportFailure: (String) -> Unit
 ) {
-    // 仅记录本次运行中已收到成功或已使用回执的内置码。即使本地标记失败，也不能自动再次填入。
-    private val redeemed = mutableSetOf<String>()
-    fun usedForExport(used: Set<String>?): Set<String>? = used?.plus(redeemed)
+    // 已兑换或本次已保存的码在列表刷新前也要排除。手动保存失败只撤销对应的在途计数。
+    private val confirmed = mutableSetOf<String>()
+    private val pendingMarks = mutableMapOf<String, Int>()
+    fun usedForExport(used: Set<String>?): Set<String>? = used?.plus(confirmed)?.plus(pendingMarks.keys)
 
     private fun save(
         message: String = "保存失败，请重试",
@@ -126,14 +127,23 @@ class Actions(
     }
 
     fun mark(code: PlanetCode, marked: Boolean) {
+        val key = code.code
+        if (marked) pendingMarks[key] = pendingMarks.getOrDefault(key, 0) + 1
         save {
-            store.setCodeUsed(code.code, marked)
-            if (!marked) redeemed.remove(code.code)
+            try {
+                store.setCodeUsed(key, marked)
+                if (marked) confirmed.add(key) else confirmed.remove(key)
+            } finally {
+                if (marked) {
+                    val left = pendingMarks.getValue(key) - 1
+                    if (left == 0) pendingMarks.remove(key) else pendingMarks[key] = left
+                }
+            }
         }
     }
 
     fun markUsed(code: String) {
-        redeemed.add(code)
+        confirmed.add(code)
         save("已用标记保存失败，请手动标记") { store.setCodeUsed(code, true) }
     }
 
@@ -144,8 +154,12 @@ class Actions(
     fun thickness(value: Thickness) {
         save { store.thickness(value) }
     }
-    suspend fun addGift(neighborId: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
-        historyStore.create(neighborId, sentOn, giftName, ref)
+    internal val savingGift = GiftWriteSlot(scope)
+    internal val deletingGift = GiftWriteSlot(scope)
+    internal val restoringGift = GiftWriteSlot(scope)
+
+    suspend fun addGift(neighborId: String, sentOn: String, giftName: String, ref: GiftCatalogRef?, id: String): NeighborGiftRecord =
+        historyStore.create(neighborId, sentOn, giftName, ref, id)
     suspend fun editGift(id: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
         historyStore.update(id, sentOn, giftName, ref)
     suspend fun deleteGift(id: String): NeighborGiftRecord = historyStore.delete(id)
@@ -237,7 +251,7 @@ private fun ValleyApp(
                         )
                         Page.ABOUT -> AboutScreen(chrome, guides.book, guides.ready, records)
                         Page.CODES -> PlanetCodesPane(
-                            chrome, records.used.takeIf { recordsLoaded }, screen.lookup, actions,
+                            chrome, records.used.takeIf { recordsLoaded && records.codesReady }, screen.lookup, actions,
                             accountSnapshot, authRepository, cdkSession
                         ) { open(Page.LOGIN, "", ALL) }
                         Page.FLOWERS -> FlowersScreen(chrome, screen.lookup)

@@ -16,6 +16,14 @@ class GuidebookTest {
         val book=Guidebook(File(assets,"planet-recipes.json").bufferedReader().use(::readRecipes),
             File(assets,"planet-catalog.json").bufferedReader().use(::readCatalog))
     }
+    @Test fun globalSearchDisambiguatesOnlyDuplicateNames() {
+        val hits = globalHits(book, "星愿庆生冠", "图鉴")
+        assertEquals(setOf("服饰 · 公测", "服饰 · 扩展"), hits.map { it.detail }.toSet())
+        assertEquals(2, hits.map { it.key }.distinct().size)
+        val single = book.catalog.first { item -> book.catalog.count { it.name == item.name } == 1 }
+        assertEquals(single.group, book.searchDetail(single))
+    }
+
     @Test fun bundledBytesMatchHarmony() {
         assertEquals("b222c1be92b25419a8e22037fcbc745ebae246959c9ba0ba621b18578f96269d",sha(File(assets,"planet-recipes.json").readBytes()))
         assertEquals("e1808c7fafffe59a0511f41febc93e7de2137b3e9f3af732c99e85a19b6c0bf8",sha(File(assets,"planet-catalog.json").readBytes()))

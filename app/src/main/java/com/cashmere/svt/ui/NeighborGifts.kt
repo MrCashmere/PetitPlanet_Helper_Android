@@ -39,10 +39,14 @@ import com.cashmere.svt.model.*
 import com.cashmere.svt.store.GiftHistoryState
 import com.cashmere.svt.store.GuidebookState
 import com.cashmere.svt.store.giftHistoryErrorMessage
-import kotlinx.coroutines.CancellationException
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.cashmere.svt.store.GiftWriteSlot
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -252,6 +256,23 @@ internal val GiftCatalogRefSaver: Saver<GiftCatalogRef?, Any> = Saver(
     }
 )
 
+// 旧页面暂停后只保留任务，不消费结果。否则在保存界面状态与销毁之间仍会丢失撤销入口。
+@Composable
+internal fun DeliverGiftWrite(
+    slot: GiftWriteSlot,
+    task: GiftWriteSlot.Task?,
+    deliver: (Result<NeighborGiftRecord>) -> Unit
+) {
+    if (task == null) return
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val latest by rememberUpdatedState(deliver)
+    LaunchedEffect(lifecycle, task) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            slot.consume(task) { latest(it) }
+        }
+    }
+}
+
 @Composable
 internal fun NeighborGiftEditorSheet(
     session: Long,
@@ -264,7 +285,6 @@ internal fun NeighborGiftEditorSheet(
     onSaved: (NeighborGiftRecord) -> Unit
 ) {
     val p = palette
-    val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val searchIndex = guides.giftSearchIndex
     val choices = selectableNeighbors ?: listOf(initialNeighbor)
@@ -277,7 +297,10 @@ internal fun NeighborGiftEditorSheet(
         mutableStateOf(initialRecord?.catalogRef?.copy())
     }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val operationId = rememberSaveable(draftKey) { UUID.randomUUID().toString() }
+    val activeSave by actions.savingGift.state.collectAsStateWithLifecycle()
+    val task = activeSave?.takeIf { it.owner == operationId }
+    val saving = task != null
     var showDatePicker by rememberSaveable(draftKey) { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<GiftSearchCandidate>>(emptyList()) }
     var matchCount by remember { mutableIntStateOf(0) }
@@ -335,31 +358,25 @@ internal fun NeighborGiftEditorSheet(
             if (problem != null) {
                 error = problem
             } else {
-                saving = true
                 error = null
                 val refSnapshot = selectedRef?.copy()
                 val recipient = neighbor.id
                 val date = sentOn
                 val name = giftName
-                scope.launch {
-                    try {
-                        val saved = if (initialRecord == null) {
-                            actions.addGift(recipient, date, name, refSnapshot)
-                        } else {
-                            actions.editGift(initialRecord.id, date, name, refSnapshot)
-                        }
-                        saving = false
-                        onSaved(saved)
-                    } catch (cancel: CancellationException) {
-                        saving = false
-                        throw cancel
-                    } catch (failure: Throwable) {
-                        saving = false
-                        error = "保存失败（${giftHistoryErrorMessage(failure)}）"
+                actions.savingGift.submit(operationId, initialRecord?.id ?: operationId) {
+                    if (initialRecord == null) {
+                        actions.addGift(recipient, date, name, refSnapshot, operationId)
+                    } else {
+                        actions.editGift(initialRecord.id, date, name, refSnapshot)
                     }
                 }
             }
         }
+    }
+
+    DeliverGiftWrite(actions.savingGift, task) { outcome ->
+        outcome.onSuccess { saved -> onSaved(saved) }
+            .onFailure { error = "保存失败（${giftHistoryErrorMessage(it)}）" }
     }
 
     if (showDatePicker) {

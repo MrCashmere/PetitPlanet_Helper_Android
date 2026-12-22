@@ -212,7 +212,7 @@ class OfflineContractTest {
     @Test fun detailDefaultsAndBothSheetHostsUseThinGlass() {
         val store = source("ValleyStore.kt")
         assertTrue("thickness: Thickness = Thickness.THIN" in store)
-        assertTrue("Thickness.fromStored(p[material])" in store)
+        assertTrue("Thickness.fromStored(values[material] as? String)" in store)
         assertTrue("Thickness.THIN" in source("Settings.kt"))
         val sheet = source("AnimatedGlassSheet.kt")
         assertTrue("RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)" in sheet)

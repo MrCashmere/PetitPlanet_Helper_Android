@@ -35,7 +35,8 @@ internal fun <T> Flow<T>.retryPreferenceReads(
 }
 
 data class Records(val accent: Accent = Accent(), val used: Set<String> = emptySet(),
-                   val gifts: Map<String, Set<String>> = emptyMap(), val thickness: Thickness = Thickness.THIN) {
+                   val gifts: Map<String, Set<String>> = emptyMap(), val thickness: Thickness = Thickness.THIN,
+                   val codesReady: Boolean = true) {
     val marked get() = gifts.values.sumOf { it.size }
 }
 class ValleyStore(private val data: DataStore<Preferences>) {
@@ -47,42 +48,70 @@ class ValleyStore(private val data: DataStore<Preferences>) {
     private val usedCodes = stringSetPreferencesKey("used_codes")
     private val material = stringPreferencesKey("detail_material_thickness")
     private fun giftKey(name: String) = stringSetPreferencesKey("neighbor_gifts_$name")
-    private fun accent(p: Preferences) = Accent(p[accentKey] ?: "harmony", p[custom].orEmpty(),
-        p[saved].orEmpty().split(",").mapNotNull(::normalizeHex).distinct())
+    // 键按名称相等，旧版同名字段的实际类型可能与当前声明不同。
+    private fun accent(values: Map<Preferences.Key<*>, Any>) = Accent(
+        values[accentKey] as? String ?: "harmony",
+        (values[custom] as? String).orEmpty(),
+        (values[saved] as? String).orEmpty().split(",").mapNotNull(::normalizeHex).distinct()
+    )
+
+    private fun marks(raw: Any?): Set<String>? = when {
+        raw == null -> emptySet()
+        raw is Set<*> && raw.all { it is String } -> raw.filterIsInstanceTo(mutableSetOf<String>())
+        else -> null
+    }
 
     val records: Flow<Records> = data.data
         .retryPreferenceReads(refreshSignal)
         .catch { cause -> if (cause !is CorruptionException) throw cause }
         .map { p ->
-            Records(accent(p), p[usedCodes].orEmpty().intersect(codes.map { it.code }.toSet()),
-                neighbors.associate { it.name to it.validMarks(p[giftKey(it.name)].orEmpty()) },
-                Thickness.fromStored(p[material]))
+            val values = p.asMap()
+            val used = marks(values[usedCodes])
+            // 缺键代表从未标记，类型异常则禁用该组操作，不能把未知状态当成未使用。
+            val gifts = neighbors.mapNotNull { person ->
+                marks(values[giftKey(person.name)])?.let { person.name to person.validMarks(it) }
+            }.toMap()
+            Records(accent(values), used.orEmpty().intersect(codes.map { it.code }.toSet()),
+                gifts, Thickness.fromStored(values[material] as? String), codesReady = used != null)
         }
 
     suspend fun setAccent(change: (Accent) -> Accent) {
         data.edit { p ->
-            val next = change(accent(p))
-            p[accentKey] = next.key
-            p[custom] = next.custom
-            p[saved] = next.saved.joinToString(",")
+            val values = p.asMap()
+            val current = accent(values)
+            val next = change(current)
+            if (next.key != current.key) {
+                check(values[accentKey] == null || values[accentKey] is String)
+                p[accentKey] = next.key
+            }
+            if (next.custom != current.custom || next.saved != current.saved) {
+                check(values[custom] == null || values[custom] is String)
+                check(values[saved] == null || values[saved] is String)
+                p[custom] = next.custom
+                p[saved] = next.saved.joinToString(",")
+            }
         }
         refreshSignal.update { it + 1L }
     }
     suspend fun setCodeUsed(code: String, marked: Boolean) {
         if (code.isBlank()) return
-        data.edit { p -> p[usedCodes] = p[usedCodes].orEmpty().withMark(code, marked) }
+        data.edit { p -> p[usedCodes] = checkNotNull(marks(p.asMap()[usedCodes])).withMark(code, marked) }
         refreshSignal.update { it + 1L }
     }
     suspend fun setGiftMarked(person: PlanetNeighbor, item: String, marked: Boolean) {
         if (item !in person.markable) return
         data.edit { p ->
             val key = giftKey(person.name)
-            p[key] = person.validMarks(p[key].orEmpty()).withMark(item, marked)
+            p[key] = person.validMarks(checkNotNull(marks(p.asMap()[key]))).withMark(item, marked)
         }
         refreshSignal.update { it + 1L }
     }
     suspend fun thickness(value: Thickness) {
-        data.edit { it[material] = value.name }
+        data.edit { p ->
+            val raw = p.asMap()[material]
+            check(raw == null || raw is String)
+            p[material] = value.name
+        }
         refreshSignal.update { it + 1L }
     }
     private fun Set<String>.withMark(value: String, marked: Boolean) = if (marked) this + value else this - value

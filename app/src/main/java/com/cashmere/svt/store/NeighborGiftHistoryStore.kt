@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cashmere.svt.model.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
@@ -87,9 +88,18 @@ class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
 
     private val refreshSignal = MutableStateFlow(0L)
 
+    // 快照仅按原始文本命中。读流和连续写入共享已解析的文档，不以缓存代替 DataStore 当前值。
+    private data class Snapshot(val raw: String?, val document: NeighborGiftDocument)
+    @Volatile private var decoded: Snapshot? = null
+
+    private fun documentFor(raw: String?): NeighborGiftDocument {
+        decoded?.let { if (it.raw == raw) return it.document }
+        return parseNeighborGiftDocument(raw).also { decoded = Snapshot(raw, it) }
+    }
+
     private fun parseGiftHistoryState(raw: String?): GiftHistoryState = try {
         GiftHistoryState.Ready(
-            sortNeighborGiftRecords(parseNeighborGiftDocument(raw).records)
+            sortNeighborGiftRecords(documentFor(raw).records)
         )
     } catch (error: CancellationException) {
         throw error
@@ -113,13 +123,18 @@ class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
 
     private suspend fun commit(
         change: (NeighborGiftDocument) -> NeighborGiftMutation
-    ): NeighborGiftRecord {
+    ): NeighborGiftRecord = withContext(Dispatchers.Default) {
         var committed: NeighborGiftRecord? = null
         try {
             dataStore.edit { preferences ->
-                val current = parseNeighborGiftDocument(preferences[historyKey])
+                val current = documentFor(preferences[historyKey])
                 val mutation = change(current)
-                preferences[historyKey] = encodeNeighborGiftDocument(mutation.document)
+                if (mutation.document !== current) {
+                    val raw = encodeNeighborGiftDocument(mutation.document)
+                    preferences[historyKey] = raw
+                    // 失败时 DataStore 仍返回旧文本，因此不会命中本次编码的快照。
+                    decoded = Snapshot(raw, mutation.document)
+                }
                 committed = cloneNeighborGiftRecord(mutation.record)
             }
         } catch (error: CancellationException) {
@@ -133,18 +148,27 @@ class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
         }
         val result = committed ?: throw GiftHistoryException("写入失败")
         refreshSignal.update { it + 1L }
-        return result
+        result
     }
 
     suspend fun create(
         neighborId: String,
         sentOn: String,
         giftName: String,
-        catalogRef: GiftCatalogRef?
+        catalogRef: GiftCatalogRef?,
+        id: String = UUID.randomUUID().toString()
     ): NeighborGiftRecord = commit { current ->
+        // 同一次新增在回调前重建时复用 ID。不同表单允许同日同名礼物。
+        current.records.firstOrNull { it.id == id }?.let { existing ->
+            if (existing.neighborId != neighborId || existing.sentOn != sentOn ||
+                existing.giftName != giftName || existing.catalogRef != catalogRef) {
+                throw GiftHistoryException("记录已存在")
+            }
+            return@commit NeighborGiftMutation(current, existing)
+        }
         createNeighborGiftInDocument(
             current,
-            id = UUID.randomUUID().toString(),
+            id = id,
             neighborId = neighborId,
             sentOn = sentOn,
             giftName = giftName,

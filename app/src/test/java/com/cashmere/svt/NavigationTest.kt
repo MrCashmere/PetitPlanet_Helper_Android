@@ -31,6 +31,8 @@ class NavigationTest {
     @Test fun automaticDraftWaitsForUsedCodesAndPreservesExistingText() {
         var draft = "manual"
         fun fill(used: Set<String>?) { draft = unusedDomesticCodes(codes, used) ?: return }
+        fill(codes.filter { it.region == "国服" }.map { it.code }.toSet())
+        assertEquals("manual", draft)
         fill(null)
         assertEquals("manual", draft)
         fill(setOf(codes.first().code))

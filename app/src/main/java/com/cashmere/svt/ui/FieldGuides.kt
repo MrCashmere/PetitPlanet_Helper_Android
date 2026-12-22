@@ -42,7 +42,7 @@ import com.cashmere.svt.Actions
 import com.cashmere.svt.miyoushe.*
 import com.cashmere.svt.model.*
 import com.cashmere.svt.store.*
-import kotlinx.coroutines.CancellationException
+import java.util.UUID
 import kotlinx.coroutines.launch
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
@@ -172,6 +172,13 @@ fun PlanetCodesPane(
         return clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
     }
 
+    fun domesticDraft(rows: List<PlanetCode>): String? {
+        val excluded = actions.usedForExport(used) ?: return null
+        val draft = unusedDomesticCodes(rows, excluded)
+        if (draft == null) Toast.makeText(context, "当前列表没有未用的国服码", Toast.LENGTH_SHORT).show()
+        return draft
+    }
+
     fun redemptionBusy() = cdkState.busy
 
     fun runSingleRedeem(rawCode: String, fromPasteTab: Boolean) {
@@ -271,14 +278,9 @@ fun PlanetCodesPane(
                         if (focus.isNotEmpty()) Pill(focus, icon = Symbol.Close) { focus = "" }
                         Pill("填入批量", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, size = 12) {
                             if (batchQueue.isNotEmpty()) return@Pill
-                            val cnUnused = unusedDomesticCodes(rows, actions.usedForExport(used)) ?: return@Pill
-                            if (cnUnused.isEmpty()) {
-                                Toast.makeText(context, "当前列表没有未用的国服码", Toast.LENGTH_SHORT).show()
-                            } else {
-                                batchInput = cnUnused
-                                topTab = "批量兑换"
-                                top()
-                            }
+                            batchInput = domesticDraft(rows) ?: return@Pill
+                            topTab = "批量兑换"
+                            top()
                         }
                         MorphingCopyButton("复制未用") {
                             val excluded = actions.usedForExport(used) ?: return@MorphingCopyButton false
@@ -431,7 +433,7 @@ fun PlanetCodesPane(
                             }
                             Pill("填入未用国服码", size = 12) {
                                 if (batchQueue.isEmpty()) {
-                                    batchInput = unusedDomesticCodes(codes, actions.usedForExport(used)) ?: return@Pill
+                                    batchInput = domesticDraft(codes) ?: return@Pill
                                 }
                             }
                             Label("已解析 ${parsedBatchCodes.size} 个", 12, palette.textSecondary.c)
@@ -672,11 +674,15 @@ fun NeighborsScreen(
     val segmentByNeighbor=uiState.segmentByNeighbor
     var editor by rememberSaveable(stateSaver = GiftEditorRequestSaver) { mutableStateOf<GiftEditorRequest?>(null) }
     var editorSession by rememberSaveable { mutableLongStateOf(0L) }
-    var deletingId by remember { mutableStateOf<String?>(null) }
+    val pageId = rememberSaveable { UUID.randomUUID().toString() }
+    val activeDelete by actions.deletingGift.state.collectAsStateWithLifecycle()
+    val activeRestore by actions.restoringGift.state.collectAsStateWithLifecycle()
+    val deleteTask = activeDelete?.takeIf { it.owner == pageId }
+    val restoreTask = activeRestore?.takeIf { it.owner == pageId }
+    val deletingId = deleteTask?.recordId
     var undoRecord by rememberSaveable(stateSaver = NeighborGiftRecordSaver) { mutableStateOf<NeighborGiftRecord?>(null) }
     var undoMessage by rememberSaveable { mutableStateOf("已删除") }
     var undoGeneration by rememberSaveable { mutableIntStateOf(0) }
-    var undoRestoring by remember { mutableStateOf(false) }
     fun top() { scope.launch { chrome.state.scrollToItem(0) } }
     fun show(q: String) { region=ALL; query=q; searching=false; top() }
     val rows=neighbors.filter { (region==ALL || it.region==region) && it.matches(query) }
@@ -702,7 +708,8 @@ fun NeighborsScreen(
         undoMessage=message
         undoGeneration++
     }
-    LaunchedEffect(undoRecord, undoGeneration) {
+    LaunchedEffect(undoRecord, undoGeneration, restoreTask) {
+        if (restoreTask != null) return@LaunchedEffect
         val snapshot = undoRecord ?: run {
             snackbarHostState.currentSnackbarData?.dismiss()
             return@LaunchedEffect
@@ -716,40 +723,29 @@ fun NeighborsScreen(
             duration = SnackbarDuration.Indefinite
         )
         if (result == SnackbarResult.ActionPerformed && generation == undoGeneration && undoRecord?.id == snapshot.id) {
-            undoRestoring = true
-            try {
-                actions.restoreGift(snapshot)
-                if (generation == undoGeneration && undoRecord?.id == snapshot.id) undoRecord = null
-            } catch (cancel: CancellationException) {
-                throw cancel
-            } catch (failure: Throwable) {
-                if (generation == undoGeneration && undoRecord?.id == snapshot.id) {
-                    offerUndo(snapshot, "撤销失败（${giftHistoryErrorMessage(failure)}）")
-                }
-            } finally {
-                undoRestoring = false
-            }
+            actions.restoringGift.submit(pageId, snapshot.id) { actions.restoreGift(snapshot) }
         } else if (result == SnackbarResult.Dismissed && generation == undoGeneration && undoRecord?.id == snapshot.id) {
             undoRecord = null
         }
     }
+    DeliverGiftWrite(actions.restoringGift, restoreTask) { outcome ->
+        val snapshot = undoRecord
+        if (snapshot != null && snapshot.id == restoreTask?.recordId) {
+            outcome.onSuccess { undoRecord = null }
+                .onFailure { offerUndo(snapshot, "撤销失败（${giftHistoryErrorMessage(it)}）") }
+        }
+    }
     fun deleteRecord(record: NeighborGiftRecord) {
-        if (deletingId!=null || undoRestoring) return
-        deletingId=record.id
-        scope.launch {
-            try {
-                val removed=actions.deleteGift(record.id)
-                deletingId=null
-                segmentByNeighbor[record.neighborId]="送礼记录"
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                offerUndo(removed)
-            } catch (cancel: CancellationException) {
-                deletingId=null
-                throw cancel
-            } catch (failure: Throwable) {
-                deletingId=null
-                Toast.makeText(context,"删除失败（${giftHistoryErrorMessage(failure)}）",Toast.LENGTH_SHORT).show()
-            }
+        if (deletingId != null || restoreTask != null) return
+        actions.deletingGift.submit(pageId, record.id) { actions.deleteGift(record.id) }
+    }
+    DeliverGiftWrite(actions.deletingGift, deleteTask) { outcome ->
+        outcome.onSuccess { removed ->
+            segmentByNeighbor[removed.neighborId] = "送礼记录"
+            offerUndo(removed)
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }.onFailure { failure ->
+            Toast.makeText(context,"删除失败（${giftHistoryErrorMessage(failure)}）",Toast.LENGTH_SHORT).show()
         }
     }
     Box(Modifier.fillMaxSize()) {
@@ -803,7 +799,7 @@ fun NeighborsScreen(
                             HorizontalDivider(color=palette.outlineSoft.c)
                             GiftSegmentGroup(selected=segment) { segmentByNeighbor[person.id]=it }
                             if (segment=="喜好") {
-                                NeighborPreferenceContent(person,marked,records != null,query,actions)
+                                NeighborPreferenceContent(person,marked,records?.gifts?.containsKey(person.name) == true,query,actions)
                             } else {
                                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
