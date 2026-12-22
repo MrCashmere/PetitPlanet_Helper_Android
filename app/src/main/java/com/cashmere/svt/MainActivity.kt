@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -28,6 +29,7 @@ import com.cashmere.svt.model.*
 import com.cashmere.svt.store.*
 import com.cashmere.svt.ui.*
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,13 +45,19 @@ internal class ValleyViewModel(application: Application) : AndroidViewModel(appl
     val authRepository = AuthRepository(accountStore, http)
     val recordRepository = PlanetRecordRepository(accountStore, authRepository, http)
     val cdkRepository = CdkRepository(accountStore, authRepository, http)
-    val actions = Actions(store, historyStore, scope)
+    val actions = Actions(store, historyStore, scope) { message ->
+        Toast.makeText(application, message, Toast.LENGTH_SHORT).show()
+    }
     val cdkSession = CdkRedeemSession(
         scope = scope,
         redeemCode = cdkRepository::redeem,
         bundledCodes = codes.map { it.code }.toSet(),
         onMarkUsed = actions::markUsed
     )
+
+    init {
+        scope.launch(Dispatchers.IO) { historyStore.retryLegacyCleanup(application.preferences) }
+    }
 
     override fun onCleared() {
         cdkSession.clear()
@@ -87,13 +95,55 @@ class MainActivity : ComponentActivity() {
 class Actions(
     private val store: ValleyStore,
     private val historyStore: NeighborGiftHistoryStore,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val reportFailure: (String) -> Unit
 ) {
-    fun accent(update: (Accent) -> Accent) { scope.launch { runCatching { store.setAccent(update) } } }
-    fun mark(code: PlanetCode) { scope.launch { runCatching { store.toggleCode(code) } } }
-    fun markUsed(code: String) { scope.launch { runCatching { store.markCodeUsed(code) } } }
-    fun mark(person: PlanetNeighbor,item: String) { scope.launch { runCatching { store.toggleGift(person,item) } } }
-    fun thickness(value: Thickness) { scope.launch { runCatching { store.thickness(value) } } }
+    // 仅记录本次运行中已收到成功或已使用回执的内置码。即使本地标记失败，也不能自动再次填入。
+    private val redeemed = mutableSetOf<String>()
+    fun usedForExport(used: Set<String>?): Set<String>? = used?.plus(redeemed)
+
+    private fun save(
+        message: String = "保存失败，请重试",
+        complete: (Boolean) -> Unit = {},
+        write: suspend () -> Unit
+    ) {
+        scope.launch {
+            val saved = try {
+                write()
+                true
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                reportFailure(message)
+                false
+            }
+            complete(saved)
+        }
+    }
+
+    fun accent(complete: (Boolean) -> Unit = {}, update: (Accent) -> Accent) {
+        save(complete = complete) { store.setAccent(update) }
+    }
+
+    fun mark(code: PlanetCode, marked: Boolean) {
+        save {
+            store.setCodeUsed(code.code, marked)
+            if (!marked) redeemed.remove(code.code)
+        }
+    }
+
+    fun markUsed(code: String) {
+        redeemed.add(code)
+        save("已用标记保存失败，请手动标记") { store.setCodeUsed(code, true) }
+    }
+
+    fun mark(person: PlanetNeighbor, item: String, marked: Boolean) {
+        save { store.setGiftMarked(person, item, marked) }
+    }
+
+    fun thickness(value: Thickness) {
+        save { store.thickness(value) }
+    }
     suspend fun addGift(neighborId: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
         historyStore.create(neighborId, sentOn, giftName, ref)
     suspend fun editGift(id: String, sentOn: String, giftName: String, ref: GiftCatalogRef?): NeighborGiftRecord =
@@ -193,7 +243,7 @@ private fun ValleyApp(
                         Page.FLOWERS -> FlowersScreen(chrome, screen.lookup)
                         Page.NEIGHBORS -> {
                             val history by historyStore.state.collectAsStateWithLifecycle(initialValue = GiftHistoryState.Loading)
-                            NeighborsScreen(chrome, screen.lookup, records, guides, history, actions, neighborsUiState)
+                            NeighborsScreen(chrome, screen.lookup, records.takeIf { recordsLoaded }, guides, history, actions, neighborsUiState)
                         }
                         Page.CATALOG, Page.RECIPES -> GuideScreen(chrome, guides, screen.appliance, screen.lookup, records.thickness, actions, retry)
                         Page.LOGIN -> LoginScreen(chrome, accountSnapshot, authRepository) { open(Page.RECORD, "", ALL) }

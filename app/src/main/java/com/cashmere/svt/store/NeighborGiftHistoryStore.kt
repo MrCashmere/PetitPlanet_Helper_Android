@@ -37,15 +37,14 @@ private val Context.giftPreferences by preferencesDataStore(
     produceMigrations = { context -> listOf(GiftHistoryMigration(context.preferences)) }
 )
 
-// 原样复制，保留未知字段及异常数据。DataStore 在目标落盘后才调用 cleanUp。
-// 若进程在两步之间退出，重试时只清理内容一致的副本，不覆盖新文件或变动过的源数据。
+// 已有独立历史时，初始化绝不等待旧设置。首次迁移仍需确认旧文件可读，不能把读失败视为空。
 internal class GiftHistoryMigration(private val legacy: DataStore<Preferences>) : DataMigration<Preferences> {
     private var snapshot: String? = null
 
     override suspend fun shouldMigrate(currentData: Preferences): Boolean {
-        val raw = legacy.data.first()[historyKey]
-        snapshot = raw
-        return raw != null && (currentData[historyKey] == null || currentData[historyKey] == raw)
+        if (historyKey in currentData) return false
+        snapshot = legacy.data.first()[historyKey]
+        return snapshot != null
     }
 
     override suspend fun migrate(currentData: Preferences): Preferences {
@@ -55,13 +54,36 @@ internal class GiftHistoryMigration(private val legacy: DataStore<Preferences>) 
 
     override suspend fun cleanUp() {
         val raw = checkNotNull(snapshot)
-        legacy.edit { if (it[historyKey] == raw) it.remove(historyKey) }
         snapshot = null
+        removeLegacyCopy(legacy, raw)
+    }
+}
+
+// 目标已落盘，旧副本清理失败不能阻塞新文件。下次启动从设置侧重试。
+private suspend fun removeLegacyCopy(legacy: DataStore<Preferences>, raw: String) {
+    try {
+        legacy.edit { if (it[historyKey] == raw) it.remove(historyKey) }
+    } catch (_: ClassCastException) {
+        // 旧键类型不匹配，保留原值。
+    } catch (_: IOException) {
+        // 保留旧副本。
     }
 }
 
 class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
     constructor(context: Context) : this(context.giftPreferences)
+
+    // 处理复制后、清理前进程退出的情况。仅在发现旧副本时触碰历史文件。
+    internal suspend fun retryLegacyCleanup(legacy: DataStore<Preferences>) {
+        try {
+            val raw = legacy.data.first()[historyKey] ?: return
+            if (dataStore.data.first()[historyKey] == raw) removeLegacyCopy(legacy, raw)
+        } catch (_: ClassCastException) {
+            // 异常类型不能在后台清理，更不能阻断正常历史的读写。
+        } catch (_: IOException) {
+            // 读取异常时保持两份文件不变。
+        }
+    }
 
     private val refreshSignal = MutableStateFlow(0L)
 

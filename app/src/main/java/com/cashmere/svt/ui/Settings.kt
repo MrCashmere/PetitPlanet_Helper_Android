@@ -52,12 +52,22 @@ fun ThemeSettingsPane(
 ) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var input by rememberSaveable { mutableStateOf("") }
+    var saving by remember { mutableStateOf(false) }
     val sheet = rememberGlassSheetState()
     ScreenFrame(chrome,covered=adding,sheet=sheet,overlay={ source ->
         AnimatedGlassSheet(Unit.takeIf { adding }, sheet, source, Thickness.THIN, { adding=false }, fixed=false,
             header = { Label("新增主题色",20,weight=FontWeight.Bold) }) {
             val valid=normalizeHex(input)
-            val confirm={ if (valid!=null) { actions.accent { it.add(valid) }; adding=false } }
+            val confirm = {
+                if (valid != null && !saving) {
+                    val submitted = input
+                    saving = true
+                    actions.accent(complete = { saved ->
+                        saving = false
+                        if (saved && input == submitted) adding = false
+                    }) { it.add(valid) }
+                }
+            }
             val focus=remember { FocusRequester() }
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(34.dp).background(rgb(valid ?: accent.hex).c,CircleShape))

@@ -271,7 +271,7 @@ fun PlanetCodesPane(
                         if (focus.isNotEmpty()) Pill(focus, icon = Symbol.Close) { focus = "" }
                         Pill("填入批量", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, size = 12) {
                             if (batchQueue.isNotEmpty()) return@Pill
-                            val cnUnused = unusedDomesticCodes(rows, used) ?: return@Pill
+                            val cnUnused = unusedDomesticCodes(rows, actions.usedForExport(used)) ?: return@Pill
                             if (cnUnused.isEmpty()) {
                                 Toast.makeText(context, "当前列表没有未用的国服码", Toast.LENGTH_SHORT).show()
                             } else {
@@ -280,7 +280,10 @@ fun PlanetCodesPane(
                                 top()
                             }
                         }
-                        MorphingCopyButton("复制未用") { used != null && copy(unusedCodeText(rows, used), "已复制") }
+                        MorphingCopyButton("复制未用") {
+                            val excluded = actions.usedForExport(used) ?: return@MorphingCopyButton false
+                            copy(unusedCodeText(rows, excluded), "已复制")
+                        }
                     }
                 }
                 if (rows.isEmpty()) item { Label("没有匹配结果", 14, palette.textSecondary.c) }
@@ -311,7 +314,7 @@ fun PlanetCodesPane(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Pill(if (marked) "已使用" else "标记已用", marked) { actions.mark(row) }
+                            Pill(if (marked) "已使用" else "标记已用", marked) { if (used != null) actions.mark(row, !marked) }
                             if (isCn) {
                                 val busy = inlineBusyCode == row.code
                                 Pill(
@@ -428,7 +431,7 @@ fun PlanetCodesPane(
                             }
                             Pill("填入未用国服码", size = 12) {
                                 if (batchQueue.isEmpty()) {
-                                    batchInput = unusedDomesticCodes(codes, used) ?: return@Pill
+                                    batchInput = unusedDomesticCodes(codes, actions.usedForExport(used)) ?: return@Pill
                                 }
                             }
                             Label("已解析 ${parsedBatchCodes.size} 个", 12, palette.textSecondary.c)
@@ -461,8 +464,8 @@ fun PlanetCodesPane(
                 }
                 if (parsedBatchCodes.isNotEmpty() || batchResults.isNotEmpty()) {
                     items(parsedBatchCodes, key = { "batch:$it" }) { code ->
-                        val rec = batchResults[code]
                         val isActive = batchRunning && batchActiveCode == code
+                        val rec = if (isActive) null else batchResults[code]
                         SolidCard(Modifier.fillMaxWidth(), corners = 16, padding = 12) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 when {
@@ -651,7 +654,7 @@ internal val NeighborsUiStateSaver: Saver<NeighborsUiState,Any> = listSaver<Neig
 fun NeighborsScreen(
     chrome: Chrome,
     initial: String,
-    records: Records,
+    records: Records?,
     guides: GuidebookState,
     giftHistory: GiftHistoryState,
     actions: Actions,
@@ -772,7 +775,7 @@ fun NeighborsScreen(
                 val segment=segmentByNeighbor[person.id] ?: if (personHistory.isNotEmpty()) "送礼记录" else "喜好"
                 val connectedHistory=expanded && segment=="送礼记录" && giftHistory is GiftHistoryState.Ready
                 item(key="neighbor:${person.id}") {
-                    val marked=records.gifts[person.name].orEmpty()
+                    val marked=records?.gifts?.get(person.name).orEmpty()
                     val interaction=remember { MutableInteractionSource() }
                     val pressed by interaction.collectIsPressedAsState()
                     val pressScale by animateFloatAsState(if (pressed) .985f else 1f,
@@ -800,7 +803,7 @@ fun NeighborsScreen(
                             HorizontalDivider(color=palette.outlineSoft.c)
                             GiftSegmentGroup(selected=segment) { segmentByNeighbor[person.id]=it }
                             if (segment=="喜好") {
-                                NeighborPreferenceContent(person,marked,query,actions)
+                                NeighborPreferenceContent(person,marked,records != null,query,actions)
                             } else {
                                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -939,6 +942,7 @@ internal val GiftEditorRequestSaver: Saver<GiftEditorRequest?, Any> = Saver(
 private fun NeighborPreferenceContent(
     person: PlanetNeighbor,
     marked: Set<String>,
+    marksReady: Boolean,
     query: String,
     actions: Actions
 ) {
@@ -959,8 +963,8 @@ private fun NeighborPreferenceContent(
                     val edge by animateColorAsState(if (checked) palette.primary.c else palette.textSecondary.c.copy(alpha=.5f),
                         M3EMotion.fastEffects(), label = "giftEdge")
                     Box(Modifier.heightIn(min=48.dp).clip(shape).background(fill).border(1.dp, edge, shape)
-                        .toggleable(value = checked, interactionSource = remember { MutableInteractionSource() },
-                            indication = null, role = Role.Checkbox, onValueChange = { actions.mark(person,item) })
+                        .toggleable(value = checked, enabled = marksReady, interactionSource = remember { MutableInteractionSource() },
+                            indication = null, role = Role.Checkbox, onValueChange = { actions.mark(person, item, it) })
                         .padding(horizontal=11.dp),contentAlignment=Alignment.Center) {
                         Label(item,14,ink,
                             if (query.isNotBlank() && query in item) FontWeight.Bold else FontWeight.Medium)

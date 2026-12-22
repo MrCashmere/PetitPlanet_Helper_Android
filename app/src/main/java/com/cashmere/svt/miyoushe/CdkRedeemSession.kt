@@ -87,9 +87,7 @@ class CdkRedeemSession(
     fun startSingle(accountKey: String, role: GameRole, rawCode: String, fromPasteTab: Boolean) {
         if (_state.value.busy) return
         val roleKey = "${role.region}:${role.roleId}"
-        currentLoggedIn = true
-        currentAccountKey = accountKey
-        currentRoleKey = roleKey
+        syncContext(true, accountKey, roleKey)
         _state.update {
             if (fromPasteTab) it.copy(pasteBusy = true) else it.copy(inlineBusyCode = rawCode)
         }
@@ -138,15 +136,15 @@ class CdkRedeemSession(
     fun startBatch(accountKey: String, role: GameRole, codeList: List<String>) {
         if (_state.value.busy || codeList.isEmpty()) return
         val roleKey = "${role.region}:${role.roleId}"
-        currentLoggedIn = true
-        currentAccountKey = accountKey
-        currentRoleKey = roleKey
+        syncContext(true, accountKey, roleKey)
         batchJob?.cancel()
         val queue = codeList.toList()
+        val requested = queue.toSet()
         _state.update {
             it.copy(
                 batchQueue = queue,
-                batchResults = emptyMap(),
+                // 重试期间仍保留同码回执，等新请求真正返回时再替换。只保留当前批次。
+                batchResults = it.batchResults.filterKeys { code -> code in requested },
                 batchActiveCode = "",
                 batchActiveState = CdkBatchItemState.Waiting,
                 batchWaitMsLeft = 0L,
@@ -267,7 +265,7 @@ class CdkRedeemSession(
                 pasteBusy = false,
                 batchQueue = emptyList(),
                 batchActiveCode = "",
-                // 切页取消尚未完成的任务。与草稿对应的最后一批回执保留到下次提交或切换账号/角色。
+                // 切页取消尚未完成的任务。保留当前草稿的已完成回执。
                 batchWaitMsLeft = 0L
             )
         }

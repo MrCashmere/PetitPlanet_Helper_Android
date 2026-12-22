@@ -2,6 +2,7 @@ package com.cashmere.svt.store
 
 import android.content.Context
 import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import com.cashmere.svt.model.*
@@ -37,8 +38,8 @@ data class Records(val accent: Accent = Accent(), val used: Set<String> = emptyS
                    val gifts: Map<String, Set<String>> = emptyMap(), val thickness: Thickness = Thickness.THIN) {
     val marked get() = gifts.values.sumOf { it.size }
 }
-class ValleyStore(private val context: Context) {
-    private val data = context.preferences
+class ValleyStore(private val data: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.preferences)
     private val refreshSignal = MutableStateFlow(0L)
     private val accentKey = stringPreferencesKey("accent_key")
     private val custom = stringPreferencesKey("accent_custom_hex")
@@ -67,20 +68,16 @@ class ValleyStore(private val context: Context) {
         }
         refreshSignal.update { it + 1L }
     }
-    suspend fun toggleCode(code: PlanetCode) {
-        data.edit { p -> p[usedCodes] = p[usedCodes].orEmpty().toggle(code.code) }
-        refreshSignal.update { it + 1L }
-    }
-    suspend fun markCodeUsed(code: String) {
+    suspend fun setCodeUsed(code: String, marked: Boolean) {
         if (code.isBlank()) return
-        data.edit { p -> p[usedCodes] = p[usedCodes].orEmpty() + code }
+        data.edit { p -> p[usedCodes] = p[usedCodes].orEmpty().withMark(code, marked) }
         refreshSignal.update { it + 1L }
     }
-    suspend fun toggleGift(person: PlanetNeighbor, item: String) {
+    suspend fun setGiftMarked(person: PlanetNeighbor, item: String, marked: Boolean) {
         if (item !in person.markable) return
         data.edit { p ->
             val key = giftKey(person.name)
-            p[key] = person.validMarks(p[key].orEmpty()).toggle(item)
+            p[key] = person.validMarks(p[key].orEmpty()).withMark(item, marked)
         }
         refreshSignal.update { it + 1L }
     }
@@ -88,5 +85,5 @@ class ValleyStore(private val context: Context) {
         data.edit { it[material] = value.name }
         refreshSignal.update { it + 1L }
     }
-    private fun Set<String>.toggle(value: String) = if (value in this) this - value else this + value
+    private fun Set<String>.withMark(value: String, marked: Boolean) = if (marked) this + value else this - value
 }

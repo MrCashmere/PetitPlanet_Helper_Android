@@ -350,6 +350,36 @@ class MiyousheFeatureTest {
         }
     }
 
+    @Test fun stoppingRetryBeforeNetworkKeepsMatchingReceiptsUntilReplaced() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
+            var wait = 0L
+            var calls = 0
+            val session = CdkRedeemSession(scope, { _, code, _ ->
+                calls++
+                CdkRedeemResult(true, 0, "ok", "兑换成功", "demo_cn", code)
+            }, setOf("A"), {}, { wait })
+            session.startBatch("acc", role, listOf("A", "B", "C"))
+            val before = session.state.value.batchResults
+            wait = 5000L
+            session.startBatch("acc", role, listOf("A", "B", "D"))
+            assertTrue(session.state.value.batchRunning)
+            session.stopBatch()
+            assertEquals(3, calls)
+            assertEquals(before - "C", session.state.value.batchResults)
+            wait = 0L
+            session.startBatch("acc", role, listOf("A"))
+            assertNotEquals(before["A"], session.state.value.batchResults["A"])
+            wait = 5000L
+            session.startBatch("another", role, listOf("A"))
+            session.stopBatch()
+            assertTrue(session.state.value.batchResults.isEmpty())
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun latestReceiptReplacesEarlierResultsAcrossTabsIncludingFailures() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
