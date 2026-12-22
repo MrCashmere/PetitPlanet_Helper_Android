@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.random.Random
 
+private const val MAX_RECENT_RECEIPTS = 12
 private val cdkReceiptSeq = AtomicLong(0L)
 
 enum class CdkBatchItemState { Waiting, WaitingCooldown, Redeeming, Done }
@@ -102,20 +103,12 @@ class CdkRedeemSession(
             try {
                 val res = redeemCode(target, rawCode, true)
                 if (!isCurrent()) return@launch
-                val receipt = CdkReceipt(res.code, res.success, res.retcode, res.userText)
-                markUsedIfKnown(res.code, res.retcode)
+                val canonicalCode = res.code.ifBlank { rawCode.trim() }
+                val receipt = CdkReceipt(canonicalCode, res.success, res.retcode, res.userText)
+                markUsedIfKnown(canonicalCode, res.retcode)
                 _state.update { current ->
-                    val updatedInline = current.inlineResults + (rawCode to receipt) + (res.code to receipt)
-                    if (fromPasteTab) {
-                        val updatedRecent = (listOf(receipt) + current.recentReceipts.filterNot { it.code == res.code }).take(12)
-                        current.copy(
-                            inlineResults = updatedInline,
-                            pasteFeedback = receipt,
-                            recentReceipts = updatedRecent
-                        )
-                    } else {
-                        current.copy(inlineResults = updatedInline)
-                    }
+                    if (!isCurrent()) current
+                    else applyReceipt(current, receipt, fromPasteTab = fromPasteTab)
                 }
             } catch (err: CancellationException) {
                 throw err
@@ -124,17 +117,8 @@ class CdkRedeemSession(
                 val ex = err.toMiyousheException()
                 val receipt = CdkReceipt(rawCode.trim(), false, ex.retcode, ex.userText)
                 _state.update { current ->
-                    val updatedInline = current.inlineResults + (rawCode to receipt)
-                    if (fromPasteTab) {
-                        val updatedRecent = (listOf(receipt) + current.recentReceipts.filterNot { it.code == receipt.code }).take(12)
-                        current.copy(
-                            inlineResults = updatedInline,
-                            pasteFeedback = receipt,
-                            recentReceipts = updatedRecent
-                        )
-                    } else {
-                        current.copy(inlineResults = updatedInline)
-                    }
+                    if (!isCurrent()) current
+                    else applyReceipt(current, receipt, fromPasteTab = fromPasteTab)
                 }
             } finally {
                 if (singleJob === owner) {
@@ -216,19 +200,22 @@ class CdkRedeemSession(
                     }
 
                     override fun onResult(code: String, result: CdkRedeemResult) {
+                        if (!isCurrent()) return
                         val receipt = CdkReceipt(code, result.success, result.retcode, result.userText)
                         markUsedIfKnown(code, result.retcode)
-                        _state.update {
-                            it.copy(
-                                batchResults = it.batchResults + (code to receipt),
-                                inlineResults = it.inlineResults + (code to receipt)
-                            )
+                        _state.update { current ->
+                            if (!isCurrent()) current
+                            else applyReceipt(current, receipt, fromBatch = true)
                         }
                     }
 
                     override fun onError(code: String, error: MiyousheException) {
+                        if (!isCurrent()) return
                         val receipt = CdkReceipt(code, false, error.retcode, error.userText)
-                        _state.update { it.copy(batchResults = it.batchResults + (code to receipt)) }
+                        _state.update { current ->
+                            if (!isCurrent()) current
+                            else applyReceipt(current, receipt, fromBatch = true)
+                        }
                     }
                 }
                 runCdkBatch(queue, hooks, delayPicker)
@@ -280,9 +267,35 @@ class CdkRedeemSession(
                 pasteBusy = false,
                 batchQueue = emptyList(),
                 batchActiveCode = "",
-                batchWaitMsLeft = 0L
+                batchWaitMsLeft = 0L,
+                batchResults = emptyMap()
             )
         }
+    }
+
+    // 同一次尝试复用同一张回执。其他页只更新已有的同码记录，避免缓存任意粘贴内容。
+    private fun applyReceipt(
+        current: CdkSessionState,
+        receipt: CdkReceipt,
+        fromPasteTab: Boolean = false,
+        fromBatch: Boolean = false
+    ): CdkSessionState {
+        val code = receipt.code
+        val recent = current.recentReceipts
+        val updatedRecent = when {
+            fromPasteTab -> (listOf(receipt) + recent.filterNot { it.code == code }).take(MAX_RECENT_RECEIPTS)
+            recent.any { it.code == code } -> recent.map { if (it.code == code) receipt else it }
+            else -> recent
+        }
+        return current.copy(
+            inlineResults = if (code in bundledCodes) current.inlineResults + (code to receipt)
+                else current.inlineResults,
+            batchResults = if (fromBatch || code in current.batchResults) current.batchResults + (code to receipt)
+                else current.batchResults,
+            pasteFeedback = if (fromPasteTab || current.pasteFeedback?.code == code) receipt
+                else current.pasteFeedback,
+            recentReceipts = updatedRecent
+        )
     }
 
     private fun cancelRunning() {

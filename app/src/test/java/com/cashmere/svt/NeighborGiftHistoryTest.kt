@@ -146,6 +146,17 @@ class NeighborGiftHistoryTest {
     }
 
     @Test
+    fun historyRejectsLenientJsonAndTrailingInput() {
+        listOf(
+            """{schemaVersion:1,records:[]}""",
+            """{'schemaVersion':1,'records':[]}""",
+            """{"schemaVersion":1,/* comment */"records":[]}""",
+            """{"schemaVersion":1,"records":[]} {}""",
+            """{"schemaVersion":1,"records":[]} // trailing"""
+        ).forEach { raw -> historyFailure { parseNeighborGiftDocument(raw) } }
+    }
+
+    @Test
     fun recordsSortByDateThenCreationThenId() {
         val rows = listOf(
             record("z", sentOn = "2026-12-18", createdAtMs = 100),
@@ -173,7 +184,14 @@ class NeighborGiftHistoryTest {
             createdAtMs = 100,
             today = "2026-12-18"
         )
-        assertEquals("手填礼物", first.record.giftName)
+        assertEquals("  手填礼物  ", first.record.giftName)
+        val editedName = "　 Ａpple  "
+        val edited = updateNeighborGiftInDocument(
+            first.document, "a", "2026-12-18", editedName, null, "2026-12-18"
+        )
+        assertEquals(editedName, parseNeighborGiftDocument(
+            encodeNeighborGiftDocument(edited.document)
+        ).records.single().giftName)
         assertNull(first.record.catalogRef)
         assertEquals("记录无效", historyFailure {
             createNeighborGiftInDocument(
@@ -206,7 +224,7 @@ class NeighborGiftHistoryTest {
             id = "a2",
             neighborId = "yunguo",
             sentOn = "2026-12-18",
-            giftName = "手填礼物",
+            giftName = first.record.giftName,
             catalogRef = null,
             createdAtMs = 150,
             today = "2026-12-18"
@@ -245,7 +263,7 @@ class NeighborGiftHistoryTest {
             catalogRef = recipeRef,
             today = "2026-12-20"
         )
-        assertEquals("新名称", updated.record.giftName)
+        assertEquals("  新名称  ", updated.record.giftName)
         assertEquals("yunguo", updated.record.neighborId)
         assertEquals(100L, updated.record.createdAtMs)
         assertEquals(recipeRef, updated.record.catalogRef)

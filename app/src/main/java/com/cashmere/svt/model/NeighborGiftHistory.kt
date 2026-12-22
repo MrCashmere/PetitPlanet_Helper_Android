@@ -9,6 +9,11 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.Strictness
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import java.io.IOException
+import java.io.StringReader
 import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalDate
@@ -132,7 +137,18 @@ private fun parseCatalogRef(element: JsonElement?): GiftCatalogRef? {
 fun parseNeighborGiftDocument(raw: String?): NeighborGiftDocument {
     if (raw.isNullOrEmpty()) return NeighborGiftDocument()
     val root = try {
-        JsonParser.parseString(raw)
+        JsonReader(StringReader(raw)).use { reader ->
+            reader.strictness = Strictness.STRICT
+            val element = JsonParser.parseReader(reader)
+            if (reader.peek() != JsonToken.END_DOCUMENT) {
+                invalidGiftData("数据格式无效")
+            }
+            element
+        }
+    } catch (error: GiftHistoryException) {
+        throw error
+    } catch (_: IOException) {
+        invalidGiftData("数据格式无效")
     } catch (_: RuntimeException) {
         invalidGiftData("数据格式无效")
     }
@@ -203,7 +219,7 @@ fun createNeighborGiftInDocument(
     if (!isValidGiftCatalogRef(catalogRef)) throw GiftHistoryException("来源无效")
     if (createdAtMs < 0) throw GiftHistoryException("记录无效")
     if (document.records.any { it.id == id }) throw GiftHistoryException("记录无效")
-    val record = NeighborGiftRecord(id, neighborId, sentOn, giftName.trim(), catalogRef?.copy(), createdAtMs)
+    val record = NeighborGiftRecord(id, neighborId, sentOn, giftName, catalogRef?.copy(), createdAtMs)
     return NeighborGiftMutation(document.copy(records = document.records + record), record)
 }
 
@@ -220,7 +236,7 @@ fun updateNeighborGiftInDocument(
     val index = document.records.indexOfFirst { it.id == id }
     if (index < 0) throw GiftHistoryException("记录不存在")
     val previous = document.records[index]
-    val updated = NeighborGiftRecord(previous.id, previous.neighborId, sentOn, giftName.trim(),
+    val updated = NeighborGiftRecord(previous.id, previous.neighborId, sentOn, giftName,
         catalogRef?.copy(), previous.createdAtMs)
     val rows = document.records.toMutableList().also { it[index] = updated }
     return NeighborGiftMutation(document.copy(records = rows), updated)

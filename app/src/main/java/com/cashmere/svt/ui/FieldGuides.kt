@@ -699,12 +699,6 @@ fun NeighborsScreen(
         undoMessage=message
         undoGeneration++
     }
-    LaunchedEffect(giftHistory, undoRecord?.id) {
-        val pendingId = undoRecord?.id ?: return@LaunchedEffect
-        if (giftHistory is GiftHistoryState.Ready && giftHistory.records.any { it.id == pendingId }) {
-            undoRecord = null
-        }
-    }
     LaunchedEffect(undoRecord, undoGeneration) {
         val snapshot = undoRecord ?: run {
             snackbarHostState.currentSnackbarData?.dismiss()

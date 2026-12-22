@@ -345,6 +345,62 @@ class MiyousheFeatureTest {
         }
     }
 
+    @Test fun latestReceiptReplacesEarlierResultsAcrossTabsIncludingFailures() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
+            var fail = false
+            val session = CdkRedeemSession(scope, { _, code, _ ->
+                if (fail) throw MiyousheException(ApiErrorKind.NETWORK, "网络异常", -1)
+                CdkRedeemResult(true, 0, "ok", "兑换成功", "demo_cn", code)
+            }, setOf("A"), {}, { 0L })
+            session.startSingle("acc", role, "A", true)
+            fail = true
+            session.startBatch("acc", role, listOf("A", "B"))
+            with(session.state.value) {
+                val error = batchResults.getValue("A")
+                assertFalse(error.success)
+                assertEquals(error, inlineResults["A"])
+                assertEquals(error, pasteFeedback)
+                assertEquals(error, recentReceipts.single())
+            }
+            fail = false
+            session.startSingle("acc", role, "A", false)
+            with(session.state.value) {
+                val success = inlineResults.getValue("A")
+                assertTrue(success.success)
+                assertEquals(success, batchResults["A"])
+                assertEquals(success, pasteFeedback)
+                assertEquals(success, recentReceipts.single())
+                assertFalse(batchResults.getValue("B").success)
+            }
+            session.onPaneDisposed(true)
+            assertEquals(2, session.state.value.batchResults.size)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun pastingManyCodesDoesNotGrowInlineResults() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val role = GameRole("demo_cn", "Player", "10001", "cn_1", "Zone", 3)
+            val session = CdkRedeemSession(scope, { _, code, _ ->
+                CdkRedeemResult(true, 0, "ok", "兑换成功", "demo_cn", code)
+            }, setOf("A"), {}, { 0L })
+            session.startSingle("acc", role, "A", false)
+            repeat(1000) { session.startSingle("acc", role, "x$it", true) }
+            with(session.state.value) {
+                assertEquals(12, recentReceipts.size)
+                assertEquals("x999", recentReceipts.first().code)
+                assertEquals(setOf("A"), inlineResults.keys)
+                assertTrue(batchResults.isEmpty())
+            }
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun cdkBatchSessionCancelsRemainingCodesWhenLeavingCodesPage() = runBlocking {
         val vmScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
@@ -370,6 +426,7 @@ class MiyousheFeatureTest {
             session.syncContext(true, "acc1", roleKey)
             session.startBatch("acc1", role, listOf("CODE_1", "CODE_2", "CODE_3"))
             enteredSecond.await()
+            assertEquals(setOf("CODE_1"), session.state.value.batchResults.keys)
 
             session.onPaneDisposed(changingConfigurations = false)
             holdSecond.complete(Unit)
@@ -378,7 +435,7 @@ class MiyousheFeatureTest {
             assertFalse(session.state.value.batchRunning)
             assertTrue(session.state.value.batchQueue.isEmpty())
             assertEquals(listOf("CODE_1", "CODE_2"), calls)
-            assertEquals(setOf("CODE_1"), session.state.value.batchResults.keys)
+            assertTrue(session.state.value.batchResults.isEmpty())
         } finally {
             vmScope.cancel()
         }

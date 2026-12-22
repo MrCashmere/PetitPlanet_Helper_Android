@@ -5,16 +5,20 @@
 package com.cashmere.svt.store
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cashmere.svt.model.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.io.IOException
 import java.util.UUID
 
@@ -24,24 +28,34 @@ sealed interface GiftHistoryState {
     data class Failed(val message: String) : GiftHistoryState
 }
 
-class NeighborGiftHistoryStore(private val context: Context) {
-    private val historyKey = stringPreferencesKey("neighbor_gift_history_v1")
+class NeighborGiftHistoryStore(private val dataStore: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.preferences)
 
-    val state: Flow<GiftHistoryState> = context.preferences.data
-        .map { preferences -> preferences[historyKey] }
+    private val historyKey = stringPreferencesKey("neighbor_gift_history_v1")
+    private val refreshSignal = MutableStateFlow(0L)
+
+    private fun parseGiftHistoryState(raw: String?): GiftHistoryState = try {
+        GiftHistoryState.Ready(
+            sortNeighborGiftRecords(parseNeighborGiftDocument(raw).records)
+        )
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: GiftHistoryException) {
+        GiftHistoryState.Failed(error.message ?: "数据已损坏")
+    } catch (_: RuntimeException) {
+        GiftHistoryState.Failed("数据格式无效")
+    }
+
+    val state: Flow<GiftHistoryState> = dataStore.data
+        .map { it[historyKey] }
         .distinctUntilChanged()
-        .map { raw ->
-            try {
-                GiftHistoryState.Ready(
-                    sortNeighborGiftRecords(parseNeighborGiftDocument(raw).records)
-                )
-            } catch (error: GiftHistoryException) {
-                GiftHistoryState.Failed(error.message ?: "数据已损坏")
-            } catch (_: RuntimeException) {
-                GiftHistoryState.Failed("数据格式无效")
-            }
+        .map(::parseGiftHistoryState)
+        .retryPreferenceReads(refreshSignal) { emit(GiftHistoryState.Failed("读取失败")) }
+        .catch { cause ->
+            if (cause is CancellationException) throw cause
+            emit(GiftHistoryState.Failed("读取失败"))
         }
-        .catch { emit(GiftHistoryState.Failed("读取失败")) }
+        .distinctUntilChanged()
         .flowOn(Dispatchers.Default)
 
     private suspend fun commit(
@@ -49,7 +63,7 @@ class NeighborGiftHistoryStore(private val context: Context) {
     ): NeighborGiftRecord {
         var committed: NeighborGiftRecord? = null
         try {
-            context.preferences.edit { preferences ->
+            dataStore.edit { preferences ->
                 val current = parseNeighborGiftDocument(preferences[historyKey])
                 val mutation = change(current)
                 preferences[historyKey] = encodeNeighborGiftDocument(mutation.document)
@@ -64,7 +78,9 @@ class NeighborGiftHistoryStore(private val context: Context) {
         } catch (_: RuntimeException) {
             throw GiftHistoryException("写入失败")
         }
-        return committed ?: throw GiftHistoryException("写入失败")
+        val result = committed ?: throw GiftHistoryException("写入失败")
+        refreshSignal.update { it + 1L }
+        return result
     }
 
     suspend fun create(
