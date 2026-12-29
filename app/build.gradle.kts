@@ -12,8 +12,8 @@ android {
         applicationId = "com.cashmere.svt"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26122901
-        versionName = "1.0.6"
+        versionCode = 26122902
+        versionName = "1.0.7"
 
         val apiPlaceholders = mapOf(
             "API_BBS_HOST" to "https://bbs-api.example.invalid",

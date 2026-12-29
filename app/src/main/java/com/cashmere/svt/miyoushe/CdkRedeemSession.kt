@@ -1,5 +1,7 @@
 package com.cashmere.svt.miyoushe
 
+import com.cashmere.svt.model.eligibleBatchCodes
+import com.cashmere.svt.model.isExpiredCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -50,7 +52,8 @@ class CdkRedeemSession(
     private val redeemCode: suspend (CdkRedeemTarget, String, Boolean) -> CdkRedeemResult,
     private val bundledCodes: Set<String>,
     private val onMarkUsed: (String) -> Unit,
-    private val delayPicker: () -> Long = { Random.nextLong(5100L, 6001L) }
+    private val delayPicker: () -> Long = { Random.nextLong(5100L, 6001L) },
+    private val nowMs: () -> Long = System::currentTimeMillis
 ) {
     private val _state = MutableStateFlow(CdkSessionState())
     val state: StateFlow<CdkSessionState> = _state.asStateFlow()
@@ -134,11 +137,12 @@ class CdkRedeemSession(
     }
 
     fun startBatch(accountKey: String, role: GameRole, codeList: List<String>) {
-        if (_state.value.busy || codeList.isEmpty()) return
+        if (_state.value.busy) return
+        val queue = eligibleBatchCodes(codeList, nowMs())
+        if (queue.isEmpty()) return
         val roleKey = "${role.region}:${role.roleId}"
         syncContext(true, accountKey, roleKey)
         batchJob?.cancel()
-        val queue = codeList.toList()
         val requested = queue.toSet()
         _state.update {
             it.copy(
@@ -191,7 +195,12 @@ class CdkRedeemSession(
                             )
                         }
                         return redeemCode(
-                            CdkRedeemTarget(accountKey, role, isCurrent = ::isCurrent),
+                            CdkRedeemTarget(accountKey, role, isCurrent = ::isCurrent, onSend = {
+                                // 角色检查和登录态刷新也可能耗时，发出请求前再核对一次。
+                                if (isExpiredCode(code, nowMs())) {
+                                    throw MiyousheException(ApiErrorKind.PARAMETER, "兑换码已过期，已跳过")
+                                }
+                            }),
                             code,
                             false
                         )
@@ -216,7 +225,7 @@ class CdkRedeemSession(
                         }
                     }
                 }
-                runCdkBatch(queue, hooks, delayPicker)
+                runCdkBatch(queue, hooks, delayPicker, nowMs)
             } finally {
                 if (batchJob === owner) {
                     batchJob = null

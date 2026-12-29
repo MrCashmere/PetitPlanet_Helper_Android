@@ -1,13 +1,35 @@
 package com.cashmere.svt.model
 
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
+import java.util.Locale
+
+private val codeTimeFormat = DateTimeFormatter.ofPattern("'至 'uuuu.MM.dd HH:mm'（北京时间）'", Locale.ROOT)
+    .withResolverStyle(ResolverStyle.STRICT)
+
+private fun beijingDeadline(text: String): Long? {
+    if (text == "效期未确认") return null
+    return try {
+        LocalDateTime.parse(text, codeTimeFormat).toInstant(ZoneOffset.ofHours(8)).toEpochMilli()
+    } catch (_: DateTimeParseException) {
+        null
+    }
+}
+
 data class PlanetCode(val code: String, val reward: String, val tag: String, val expiry: String, val region: String) {
-    val hasDeadline get() = expiry != "效期未确认"
+    private val deadline = beijingDeadline(expiry)
+    val hasDeadline get() = deadline != null
+    fun isExpired(nowMs: Long) = deadline != null && nowMs >= deadline
     fun matches(term: String) = listOf(code, reward, tag, expiry, region).any { it.contains(term.trim(), true) }
 }
 
-fun filterCodes(region: String, filter: String, focus: String, used: Set<String>) =
+fun filterCodes(region: String, filter: String, focus: String, used: Set<String>, nowMs: Long = System.currentTimeMillis()) =
     codes.filter { row ->
         (focus.isEmpty() || row.code == focus) && (region == ALL || row.region == region) &&
+            row.isExpired(nowMs) == (filter == "已过期") &&
             when (filter) {
                 "效期未确认" -> !row.hasDeadline
                 "限时礼包" -> row.hasDeadline
@@ -16,12 +38,12 @@ fun filterCodes(region: String, filter: String, focus: String, used: Set<String>
             }
     }
 
-fun unusedCodeText(rows: List<PlanetCode>,used: Set<String>) =
-    rows.filterNot { it.code in used }.joinToString("\n") { it.code }
+fun unusedCodeText(rows: List<PlanetCode>, used: Set<String>, nowMs: Long = System.currentTimeMillis()) =
+    rows.filterNot { it.code in used || it.isExpired(nowMs) }.joinToString("\n") { it.code }
 
 // 未能读到标记或没有可填入的码时，保留用户草稿。
-fun unusedDomesticCodes(rows: List<PlanetCode>, used: Set<String>?): String? =
-    used?.let { unusedCodeText(rows.filter { it.region == "国服" }, it).ifEmpty { null } }
+fun unusedDomesticCodes(rows: List<PlanetCode>, used: Set<String>?, nowMs: Long = System.currentTimeMillis()): String? =
+    used?.let { unusedCodeText(rows.filter { it.region == "国服" }, it, nowMs).ifEmpty { null } }
 
 val codes = listOf(
     PlanetCode("XBGDGOGO", "奇物海哨*5", "冬日赠礼", "至 2027.01.05 23:59（北京时间）", "国服"),
@@ -59,3 +81,10 @@ val codes = listOf(
     PlanetCode("PTPL1204GA", "碎钱*100、碎木*10、碎石*8", "国际服礼包", "效期未确认", "国际服"),
     PlanetCode("PTPL1204LIFE3", "石英*3", "国际服礼包", "效期未确认", "国际服"),
 )
+
+// 仅查找期限时忽略输入大小写。导出、发送和存储仍使用原码值。
+private val codesByValue = codes.associateBy { it.code.uppercase() }
+
+fun isExpiredCode(value: String, nowMs: Long) = codesByValue[value.trim().uppercase()]?.isExpired(nowMs) == true
+
+fun eligibleBatchCodes(input: List<String>, nowMs: Long) = input.filterNot { isExpiredCode(it, nowMs) }

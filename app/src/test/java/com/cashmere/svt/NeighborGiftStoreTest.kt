@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.cashmere.svt.model.codes
+import com.cashmere.svt.model.ALL
+import com.cashmere.svt.model.filterCodes
 import com.cashmere.svt.model.neighbors
 import com.cashmere.svt.store.ValleyStore
 import kotlinx.coroutines.flow.first
@@ -57,6 +59,10 @@ class NeighborGiftStoreTest {
         val data = MemoryStore(initial)
         val store = ValleyStore(data)
         assertEquals(used, store.records.first().used)
+        val cutoff = java.time.Instant.parse("2027-01-03T02:00:00Z").toEpochMilli()
+        val expired = filterCodes(ALL, "已过期", "", store.records.first().used, cutoff)
+        assertEquals(setOf("XBGD1204", "PTPL1204"), expired.map { it.code }.intersect(used))
+        assertEquals(used, ValleyStore(data).records.first().used)
         assertEquals(initial, data.current.value)
         store.setCodeUsed("XBGD1204CC", true)
         store.setCodeUsed("ABP43HSNWSGE", true)

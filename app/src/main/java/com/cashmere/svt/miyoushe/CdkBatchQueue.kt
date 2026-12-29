@@ -1,5 +1,6 @@
 package com.cashmere.svt.miyoushe
 
+import com.cashmere.svt.model.isExpiredCode
 import kotlin.random.Random
 
 private const val CDK_MIN_DELAY_MS = 5100L
@@ -36,13 +37,17 @@ fun isCdkCooldown(result: CdkRedeemResult): Boolean {
 suspend fun runCdkBatch(
     codes: List<String>,
     hooks: CdkBatchHooks,
-    delayPicker: () -> Long = { Random.nextLong(CDK_MIN_DELAY_MS, CDK_MAX_DELAY_MS + 1L) }
+    delayPicker: () -> Long = { Random.nextLong(CDK_MIN_DELAY_MS, CDK_MAX_DELAY_MS + 1L) },
+    nowMs: () -> Long = System::currentTimeMillis
 ) {
     for (code in codes) {
         var delayMs = delayPicker()
         var retries = 0
         while (hooks.isCurrent()) {
+            // 排队、冷却和重试都可能跨过截止时刻。
+            if (isExpiredCode(code, nowMs())) break
             if (!hooks.wait(code, delayMs) || !hooks.isCurrent()) return
+            if (isExpiredCode(code, nowMs())) break
             val result = try {
                 hooks.redeem(code)
             } catch (err: kotlinx.coroutines.CancellationException) {

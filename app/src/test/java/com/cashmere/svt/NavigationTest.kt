@@ -5,6 +5,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NavigationTest {
+    private val beforeExpiry = java.time.Instant.parse("2026-12-29T00:00:00Z").toEpochMilli()
+
     private val book = GuidebookTest.book
     @Test fun globalResultsCarryTheCorrectDestinationKey() {
         val result = globalHits(book,"步甲虫","图鉴").single { it.name=="步甲虫" }
@@ -30,7 +32,7 @@ class NavigationTest {
     }
     @Test fun automaticDraftWaitsForUsedCodesAndPreservesExistingText() {
         var draft = "manual"
-        fun fill(used: Set<String>?) { draft = unusedDomesticCodes(codes, used) ?: return }
+        fun fill(used: Set<String>?) { draft = unusedDomesticCodes(codes, used, beforeExpiry) ?: return }
         fill(codes.filter { it.region == "国服" }.map { it.code }.toSet())
         assertEquals("manual", draft)
         fill(null)
@@ -43,7 +45,7 @@ class NavigationTest {
         assertEquals(16, draft.lines().size)
     }
     @Test fun copyUnusedKeepsExactCaseAndNewlineOrder() {
-        val rows=filterCodes("国服","效期未确认","",emptySet())
+        val rows=filterCodes("国服","效期未确认","",emptySet(), beforeExpiry)
         val text=unusedCodeText(rows,setOf(rows[1].code))
         assertEquals((listOf(rows.first())+rows.drop(2)).map { it.code },text.lines())
         assertFalse(text.endsWith("\n"))

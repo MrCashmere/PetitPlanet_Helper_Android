@@ -37,13 +37,33 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.cashmere.svt.Actions
 import com.cashmere.svt.miyoushe.*
 import com.cashmere.svt.model.*
 import com.cashmere.svt.store.*
 import java.util.UUID
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+// 资料精确到分钟。恢复前台时立即取时，之后对齐整分钟刷新。
+@Composable
+internal fun rememberCodeTime(): Long {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    return produceState(System.currentTimeMillis(), lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                val now = System.currentTimeMillis()
+                value = now
+                delay(60_000L - now % 60_000L)
+            }
+        }
+    }.value
+}
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -92,7 +112,7 @@ fun PlanetCodesPane(
 ) {
     var topTab by rememberSaveable { mutableStateOf("已知兑换码") }
     var region by rememberSaveable { mutableStateOf(ALL) }
-    var filter by rememberSaveable { mutableStateOf(ALL) }
+    var filter by rememberSaveable { mutableStateOf("未过期") }
     var focus by rememberSaveable { mutableStateOf(initial) }
     var pasteInput by rememberSaveable { mutableStateOf("") }
     var batchInput by rememberSaveable { mutableStateOf("") }
@@ -206,8 +226,13 @@ fun PlanetCodesPane(
         cdkSession.startBatch(accountKey, role, codeList)
     }
 
-    val rows = filterCodes(region, filter, focus, used.orEmpty())
-    val parsedBatchCodes = if (batchRunning) batchQueue else remember(batchInput) { splitCdkBatch(batchInput) }
+    val nowMs = rememberCodeTime()
+    val selectedFilter = if (focus.isNotEmpty() && isExpiredCode(focus, nowMs)) "已过期" else filter
+    val rows = filterCodes(region, selectedFilter, focus, used.orEmpty(), nowMs)
+    val draftCodes = remember(batchInput) { splitCdkBatch(batchInput) }
+    val parsedBatchCodes = remember(draftCodes, batchQueue, nowMs) {
+        eligibleBatchCodes(if (batchRunning) batchQueue else draftCodes, nowMs)
+    }
     fun top() { scope.launch { chrome.state.scrollToItem(0) } }
 
     ScreenFrame(
@@ -266,7 +291,7 @@ fun PlanetCodesPane(
         when (topTab) {
             "已知兑换码" -> {
                 item { Choices(listOf(ALL, "国服", "国际服"), region) { region = it; focus = ""; top() } }
-                item { Choices(listOf(ALL, "效期未确认", "限时礼包", "未标记"), filter) { filter = it; focus = ""; top() } }
+                item { Choices(listOf("未过期", "已过期", "效期未确认", "限时礼包", "未标记"), selectedFilter) { filter = it; focus = ""; top() } }
                 item {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -276,15 +301,22 @@ fun PlanetCodesPane(
                     ) {
                         Label("共 ${rows.size} 条", 13, palette.textSecondary.c)
                         if (focus.isNotEmpty()) Pill(focus, icon = Symbol.Close) { focus = "" }
-                        Pill("填入批量", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, size = 12) {
-                            if (batchQueue.isNotEmpty()) return@Pill
-                            batchInput = domesticDraft(rows) ?: return@Pill
-                            topTab = "批量兑换"
-                            top()
-                        }
-                        MorphingCopyButton("复制未用") {
-                            val excluded = actions.usedForExport(used) ?: return@MorphingCopyButton false
-                            copy(unusedCodeText(rows, excluded), "已复制")
+                        if (selectedFilter != "已过期") {
+                            Pill("填入批量", ink = palette.onPrimaryContainer.c, fill = palette.primaryContainer.c, size = 12) {
+                                if (batchQueue.isNotEmpty()) return@Pill
+                                batchInput = domesticDraft(rows) ?: return@Pill
+                                topTab = "批量兑换"
+                                top()
+                            }
+                            MorphingCopyButton("复制未用") {
+                                val excluded = actions.usedForExport(used) ?: return@MorphingCopyButton false
+                                val text = unusedCodeText(rows, excluded)
+                                if (text.isEmpty()) {
+                                    Toast.makeText(context, "没有可复制的未用码", Toast.LENGTH_SHORT).show()
+                                    return@MorphingCopyButton false
+                                }
+                                copy(text, "已复制")
+                            }
                         }
                     }
                 }
@@ -298,6 +330,7 @@ fun PlanetCodesPane(
                         FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Label(row.code, 17, weight = FontWeight.Bold, mono = true)
                             Pill(row.region, size = 11)
+                            if (row.isExpired(nowMs)) Pill("已过期", ink = palette.danger.c, size = 11)
                             val ink = (if (row.hasDeadline) palette.timedAmber else palette.textSecondary).c
                             Pill(row.expiry, ink = palette.textPrimary.c, fill = ink.copy(alpha = .18f), size = 11)
                         }
@@ -437,6 +470,9 @@ fun PlanetCodesPane(
                                 }
                             }
                             Label("已解析 ${parsedBatchCodes.size} 个", 12, palette.textSecondary.c)
+                            if (draftCodes.size > parsedBatchCodes.size) {
+                                Label("已跳过 ${draftCodes.size - parsedBatchCodes.size} 个过期码", 12, palette.textSecondary.c)
+                            }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                             if (batchRunning) {
@@ -525,7 +561,12 @@ fun PlanetCodesPane(
     confirmRequest?.let { req ->
         val role = activeRole
         val title = if (req.isBatch) "确认批量兑换" else "确认兑换"
-        val codesPreview = if (req.isBatch) "共 ${req.codes.size} 个兑换码，将按顺序逐个提交。" else "兑换码：${req.codes.firstOrNull().orEmpty()}"
+        val targetCodes = if (req.isBatch) eligibleBatchCodes(req.codes, nowMs) else req.codes
+        val codesPreview = when {
+            !req.isBatch -> "兑换码：${req.codes.firstOrNull().orEmpty()}"
+            targetCodes.isEmpty() -> "这些兑换码已过期。"
+            else -> "共 ${targetCodes.size} 个兑换码，将按顺序逐个提交。"
+        }
         val roleText = if (role != null) "星布谷地 · ${role.nickname.ifEmpty { role.roleId }} · UID ${role.roleId}" else "未选择角色"
         AlertDialog(
             onDismissRequest = { confirmRequest = null },
@@ -537,8 +578,7 @@ fun PlanetCodesPane(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val targetCodes = req.codes
+                TextButton(enabled = targetCodes.isNotEmpty(), onClick = {
                     val isBatch = req.isBatch
                     val fromPasteTab = req.fromPasteTab
                     confirmRequest = null

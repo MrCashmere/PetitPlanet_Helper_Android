@@ -28,8 +28,10 @@ fun Dashboard(
     val pages=listOf(Page.RECIPES,Page.FLOWERS,Page.NEIGHBORS,Page.CODES,Page.CATALOG)
     val recipeCount = if (ready) book.recipes.size.toString() else "…"
     val catalogCount = if (ready) book.publicCount.toString() else "…"
+    val nowMs = rememberCodeTime()
+    val unused = codes.count { !it.isExpired(nowMs) && it.code !in records.used }
     val summaries=listOf("共 $recipeCount 道菜谱","${flowers.size} 品种 · $totalCrosses 配方",
-        "已解锁 ${records.marked} / $totalGifts","未标记 ${codes.size-records.used.size} 条","${catalogGroups.size-1} 大分类")
+        "已解锁 ${records.marked} / $totalGifts","未标记 $unused 条","${catalogGroups.size-1} 大分类")
     val recordSummary = if (account.loggedIn) {
         val label = account.nickname.ifEmpty { account.bbsUid.ifEmpty { "已登录" } }
         "$label · 点击查看星球概览与收藏进度"
