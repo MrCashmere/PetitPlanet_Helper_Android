@@ -42,7 +42,7 @@ class NavigationTest {
         assertEquals(15, draft.lines().size)
     }
     @Test fun copyUnusedKeepsExactCaseAndNewlineOrder() {
-        val rows=filterCodes("国服","长期有效","",emptySet())
+        val rows=filterCodes("国服","效期未确认","",emptySet())
         val text=unusedCodeText(rows,setOf(rows[1].code))
         assertEquals((listOf(rows.first())+rows.drop(2)).map { it.code },text.lines())
         assertFalse(text.endsWith("\n"))

@@ -266,7 +266,7 @@ fun PlanetCodesPane(
         when (topTab) {
             "已知兑换码" -> {
                 item { Choices(listOf(ALL, "国服", "国际服"), region) { region = it; focus = ""; top() } }
-                item { Choices(listOf(ALL, "长期有效", "限时礼包", "未标记"), filter) { filter = it; focus = ""; top() } }
+                item { Choices(listOf(ALL, "效期未确认", "限时礼包", "未标记"), filter) { filter = it; focus = ""; top() } }
                 item {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -298,7 +298,7 @@ fun PlanetCodesPane(
                         FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Label(row.code, 17, weight = FontWeight.Bold, mono = true)
                             Pill(row.region, size = 11)
-                            val ink = (if (row.permanent) palette.online else palette.timedAmber).c
+                            val ink = (if (row.hasDeadline) palette.timedAmber else palette.textSecondary).c
                             Pill(row.expiry, ink = palette.textPrimary.c, fill = ink.copy(alpha = .18f), size = 11)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

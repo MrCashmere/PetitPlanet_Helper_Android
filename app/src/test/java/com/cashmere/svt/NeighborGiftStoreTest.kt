@@ -51,6 +51,17 @@ class NeighborGiftStoreTest {
         }
     }
 
+    @Test fun refreshedCodeDetailsKeepPreviousMarksByExactCode() = runBlocking {
+        val used = setOf("XBGD1204", "XBGDtapHP", "PTPL1204")
+        val initial = preferencesOf(stringSetPreferencesKey("used_codes") to used)
+        val data = MemoryStore(initial)
+        val store = ValleyStore(data)
+        assertEquals(used, store.records.first().used)
+        assertEquals(initial, data.current.value)
+        store.setCodeUsed("XBGD1204CC", true)
+        assertEquals(used + "XBGD1204CC", ValleyStore(data).records.first().used)
+    }
+
     @Test fun wrongTypesStayIsolatedAndAreNeverWrittenBackAsDefaults() = runBlocking {
         val first = neighbors.first()
         val second = neighbors[1]
