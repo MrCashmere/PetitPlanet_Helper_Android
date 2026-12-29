@@ -5,9 +5,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class FieldDataTest {
-    @Test fun correctedDatesKeepCodeKeysAndOrder() {
+    @Test fun updatingTheCatalogOnlyAddsUnusedCodes() {
+        val added = listOf(
+            "ABP43HSNWSGE", "QB6TGE3Q4R4V", "PEPXMAS1225", "PTPLCOZYGIFT",
+            "9ANAGW395R5Z", "PTPL1204MIRALA", "PTPL1204WINX", "PTPL1204PLANET",
+            "PTPL1204LOOPY", "PTPL1204LIFESIM", "PTPL1204GA", "PTPL1204LIFE3"
+        )
+        val previous = codes.map { it.code }.filterNot { it in added }.toSet()
+        assertEquals(added, filterCodes(ALL, "未标记", "", previous).map { it.code })
+        assertEquals(added.drop(1), filterCodes("国际服", "未标记", "", previous).map { it.code })
+        assertEquals("ABP43HSNWSGE", unusedDomesticCodes(codes, previous))
+        assertNull(unusedDomesticCodes(codes, previous + "ABP43HSNWSGE"))
+
         assertEquals("f8bf4eb759890b050f89d6ef53cf9a082edc8eff9668b17d1dc30c0bd6567429",
-            digest(codes.map { it.code }))
+            digest(previous.toList()))
+    }
+
+    @Test fun correctedDatesKeepCodeKeysAndOrder() {
+        assertEquals(PlanetCode("ABP43HSNWSGE", "露芽*60", "年末赠礼", "至 2026.12.31 23:59（北京时间）", "国服"),
+            filterCodes("国服", "限时礼包", "ABP43HSNWSGE", emptySet()).single())
+        assertEquals("至 2027.02.14 23:59（北京时间）", codes.single { it.code == "9ANAGW395R5Z" }.expiry)
         val deadline = "至 2027.01.03 10:00（北京时间）"
         assertEquals(PlanetCode("XBGD1204", "奇物海哨*10", "公测前瞻", deadline, "国服"),
             filterCodes("国服", "限时礼包", "XBGD1204", emptySet()).single())
@@ -20,22 +37,22 @@ class FieldDataTest {
         assertEquals("XBGD1204CC", unusedDomesticCodes(codes.filter { it.code.startsWith("XBGD1204") }, used))
     }
     @Test fun codeRegionsAndExpiry() {
-        assertEquals(22, codes.size)
-        assertEquals(22, codes.distinctBy { it.code }.size)
-        assertEquals(15,filterCodes("国服",ALL,"",emptySet()).size)
-        assertEquals(7, filterCodes("国际服", ALL, "", emptySet()).size)
+        assertEquals(34, codes.size)
+        assertEquals(34, codes.distinctBy { it.code.uppercase() }.size)
+        assertEquals(16,filterCodes("国服",ALL,"",emptySet()).size)
+        assertEquals(18, filterCodes("国际服", ALL, "", emptySet()).size)
         val timed = filterCodes(ALL, "限时礼包", "", emptySet())
         val unknown = filterCodes(ALL, "效期未确认", "", emptySet())
-        assertEquals(7, timed.size)
-        assertEquals(15, unknown.size)
+        assertEquals(14, timed.size)
+        assertEquals(20, unknown.size)
         assertTrue(timed.all { it.expiry.endsWith("（北京时间）") })
         assertTrue(unknown.all { it.expiry == "效期未确认" })
-        assertEquals("89afda16ed2b2d4b661c3b2ff7e432fea2846729fe1af5e87f4ac1f9942d6775",
+        assertEquals("a312b4c549dc393b2e1f717ac2a780f98d2ebdc1656c9b7f736837e6e5d42116",
             digest(codes.map { listOf(it.code, it.reward, it.tag, it.expiry, it.region).joinToString("|") }))
     }
     @Test fun usedAndFocusedCodes() {
         val code=codes.first().code
-        assertEquals(21,filterCodes(ALL,"未标记","",setOf(code)).size)
+        assertEquals(33,filterCodes(ALL,"未标记","",setOf(code)).size)
         assertTrue(filterCodes(ALL,"未标记",code,setOf(code)).isEmpty())
         assertEquals(code,filterCodes(ALL,ALL,code,setOf(code)).single().code)
         assertTrue(codes.first { it.code=="XBGDhykbFX" }.matches(" xbgdhykbfx "))

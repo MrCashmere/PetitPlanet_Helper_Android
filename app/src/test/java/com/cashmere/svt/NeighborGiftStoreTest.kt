@@ -59,7 +59,10 @@ class NeighborGiftStoreTest {
         assertEquals(used, store.records.first().used)
         assertEquals(initial, data.current.value)
         store.setCodeUsed("XBGD1204CC", true)
-        assertEquals(used + "XBGD1204CC", ValleyStore(data).records.first().used)
+        store.setCodeUsed("ABP43HSNWSGE", true)
+        store.setCodeUsed("PTPL1204PLANET", true)
+        assertEquals(used + setOf("XBGD1204CC", "ABP43HSNWSGE", "PTPL1204PLANET"),
+            ValleyStore(data).records.first().used)
     }
 
     @Test fun wrongTypesStayIsolatedAndAreNeverWrittenBackAsDefaults() = runBlocking {

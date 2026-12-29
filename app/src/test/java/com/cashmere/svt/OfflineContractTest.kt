@@ -171,7 +171,7 @@ class OfflineContractTest {
     @Test fun redemptionCountsComeFromTheBundledList() {
         val data = source("PlanetCodes.kt").substringAfter("val codes = listOf(")
         assertTrue(data.trimStart().startsWith("PlanetCode(\"XBGDGOGO\""))
-        assertEquals(22, Regex("""PlanetCode\(""").findAll(data).count())
+        assertEquals(34, Regex("""PlanetCode\(""").findAll(data).count())
         assertTrue("codes.count" in source("Dashboard.kt") && "codes.size" in source("Settings.kt"))
     }
 

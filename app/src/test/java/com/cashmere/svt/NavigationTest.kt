@@ -36,10 +36,11 @@ class NavigationTest {
         fill(null)
         assertEquals("manual", draft)
         fill(setOf(codes.first().code))
-        assertEquals(14, draft.lines().size)
+        assertEquals(15, draft.lines().size)
+        assertTrue("ABP43HSNWSGE" in draft.lines())
         assertFalse(codes.first().code in draft.lines())
         fill(emptySet())
-        assertEquals(15, draft.lines().size)
+        assertEquals(16, draft.lines().size)
     }
     @Test fun copyUnusedKeepsExactCaseAndNewlineOrder() {
         val rows=filterCodes("国服","效期未确认","",emptySet())
